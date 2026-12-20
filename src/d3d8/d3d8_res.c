@@ -22,6 +22,16 @@ typedef struct { uint32_t fmt; int bpp, block; GLenum ifmt, gfmt, type; GLint sw
 #define RGBA {GL_RED, GL_GREEN, GL_BLUE, GL_ALPHA}
 #define RGB1 {GL_RED, GL_GREEN, GL_BLUE, GL_ONE}
 static const Fmt fmts[] = {
+#ifdef SH4_GLES3
+    /* GLES 3.0 core has no BGRA or *_REV packed upload formats; CPU helpers convert on upload/readback. */
+    {FMT_A8R8G8B8, 4, 0, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, RGBA},
+    {FMT_X8R8G8B8, 4, 0, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, RGB1},
+    {FMT_R5G6B5, 2, 0, GL_RGB565, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, RGB1},
+    {FMT_X1R5G5B5, 2, 0, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, RGB1},
+    {FMT_A1R5G5B5, 2, 0, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, RGBA},
+    {FMT_A4R4G4B4, 2, 0, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, RGBA},
+    {FMT_X4R4G4B4, 2, 0, GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, RGB1},
+#else
     {FMT_A8R8G8B8, 4, 0, GL_RGBA8, GL_BGRA, GL_UNSIGNED_BYTE, RGBA},
     {FMT_X8R8G8B8, 4, 0, GL_RGBA8, GL_BGRA, GL_UNSIGNED_BYTE, RGB1},
     {FMT_R5G6B5, 2, 0, GL_RGB565, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, RGB1},
@@ -29,6 +39,7 @@ static const Fmt fmts[] = {
     {FMT_A1R5G5B5, 2, 0, GL_RGB5_A1, GL_BGRA, GL_UNSIGNED_SHORT_1_5_5_5_REV, RGBA},
     {FMT_A4R4G4B4, 2, 0, GL_RGBA4, GL_BGRA, GL_UNSIGNED_SHORT_4_4_4_4_REV, RGBA},
     {FMT_X4R4G4B4, 2, 0, GL_RGBA4, GL_BGRA, GL_UNSIGNED_SHORT_4_4_4_4_REV, RGB1},
+#endif
     {FMT_A8, 1, 0, GL_R8, GL_RED, GL_UNSIGNED_BYTE, {GL_ZERO, GL_ZERO, GL_ZERO, GL_RED}},
     {FMT_L8, 1, 0, GL_R8, GL_RED, GL_UNSIGNED_BYTE, {GL_RED, GL_RED, GL_RED, GL_ONE}},
     {FMT_A8L8, 2, 0, GL_RG8, GL_RG, GL_UNSIGNED_BYTE, {GL_RED, GL_RED, GL_RED, GL_GREEN}},
@@ -165,6 +176,130 @@ static GLenum face_target(Res *t, int face) {
     return t->kind == RES_CUBE ? GL_TEXTURE_CUBE_MAP_POSITIVE_X + face : GL_TEXTURE_2D;
 }
 
+/* Software DXT1/DXT3/DXT5 decoder for GPUs without S3TC (e.g. iOS Metal via ANGLE). */
+static void decode_dxt_rgb565(uint16_t c, uint8_t out[3]) {
+    out[0] = (uint8_t)(((c >> 11) & 31) * 255 / 31);
+    out[1] = (uint8_t)(((c >> 5) & 63) * 255 / 63);
+    out[2] = (uint8_t)((c & 31) * 255 / 31);
+}
+
+static uint8_t *decode_dxt_to_rgba(uint32_t fmt, uint32_t w, uint32_t h, const uint8_t *src) {
+    uint8_t *dst = malloc(4u * w * h);
+    uint32_t bw = (w + 3) / 4, bh = (h + 3) / 4;
+    int bsize = (fmt == FMT_DXT1) ? 8 : 16;
+    for (uint32_t by = 0; by < bh; by++) {
+        for (uint32_t bx = 0; bx < bw; bx++) {
+            const uint8_t *blk = src + (by * bw + bx) * bsize;
+            const uint8_t *cblk = (fmt == FMT_DXT1) ? blk : blk + 8;
+            uint16_t c0 = (uint16_t)(cblk[0] | (cblk[1] << 8));
+            uint16_t c1 = (uint16_t)(cblk[2] | (cblk[3] << 8));
+            uint8_t pal[4][4];
+            decode_dxt_rgb565(c0, pal[0]); pal[0][3] = 255;
+            decode_dxt_rgb565(c1, pal[1]); pal[1][3] = 255;
+            if (fmt != FMT_DXT1 || c0 > c1) {
+                for (int k = 0; k < 3; k++) {
+                    pal[2][k] = (uint8_t)((2 * pal[0][k] + pal[1][k] + 1) / 3);
+                    pal[3][k] = (uint8_t)((pal[0][k] + 2 * pal[1][k] + 1) / 3);
+                }
+                pal[2][3] = pal[3][3] = 255;
+            } else {
+                for (int k = 0; k < 3; k++) {
+                    pal[2][k] = (uint8_t)((pal[0][k] + pal[1][k]) / 2);
+                    pal[3][k] = 0;
+                }
+                pal[2][3] = 255; pal[3][3] = 0;
+            }
+            uint32_t cbits = (uint32_t)cblk[4] | ((uint32_t)cblk[5] << 8) |
+                             ((uint32_t)cblk[6] << 16) | ((uint32_t)cblk[7] << 24);
+            uint8_t a5[8]; uint64_t abits = 0;
+            if (fmt == FMT_DXT4 || fmt == FMT_DXT5) {
+                a5[0] = blk[0]; a5[1] = blk[1];
+                if (a5[0] > a5[1]) {
+                    for (int k = 1; k <= 6; k++) a5[k + 1] = (uint8_t)(((7 - k) * a5[0] + k * a5[1] + 3) / 7);
+                } else {
+                    for (int k = 1; k <= 4; k++) a5[k + 1] = (uint8_t)(((5 - k) * a5[0] + k * a5[1] + 2) / 5);
+                    a5[6] = 0; a5[7] = 255;
+                }
+                for (int k = 0; k < 6; k++) abits |= (uint64_t)blk[2 + k] << (8 * k);
+            }
+            for (uint32_t py = 0; py < 4; py++) {
+                uint32_t y = by * 4 + py;
+                if (y >= h) break;
+                for (uint32_t px = 0; px < 4; px++) {
+                    uint32_t x = bx * 4 + px;
+                    uint32_t pi = py * 4 + px;
+                    if (x >= w) continue;
+                    uint32_t ci = (cbits >> (2 * pi)) & 3u;
+                    uint8_t *p = dst + 4u * (y * w + x);
+                    p[0] = pal[ci][0]; p[1] = pal[ci][1]; p[2] = pal[ci][2]; p[3] = pal[ci][3];
+                    if (fmt == FMT_DXT2 || fmt == FMT_DXT3) {
+                        uint8_t a4 = (blk[pi >> 1] >> ((pi & 1) ? 4 : 0)) & 0xFu;
+                        p[3] = (uint8_t)((a4 << 4) | a4);
+                    } else if (fmt == FMT_DXT4 || fmt == FMT_DXT5) {
+                        p[3] = a5[(abits >> (3 * pi)) & 7u];
+                    }
+                }
+            }
+        }
+    }
+    return dst;
+}
+
+#ifdef SH4_GLES3
+static int fmt_needs_rgba_conv(uint32_t fmt) {
+    return fmt == FMT_A8R8G8B8 || fmt == FMT_X8R8G8B8 ||
+           fmt == FMT_X1R5G5B5 || fmt == FMT_A1R5G5B5 ||
+           fmt == FMT_A4R4G4B4 || fmt == FMT_X4R4G4B4;
+}
+
+static uint8_t *convert_d3d_to_rgba(uint32_t fmt, uint32_t w, uint32_t h, uint32_t src_pitch, const uint8_t *src) {
+    uint8_t *dst = malloc(4u * w * h);
+    for (uint32_t y = 0; y < h; y++) {
+        const uint8_t *row = src + y * src_pitch;
+        uint8_t *out = dst + 4u * y * w;
+        if (fmt == FMT_A8R8G8B8 || fmt == FMT_X8R8G8B8) {
+            uint8_t a_or = (fmt == FMT_X8R8G8B8) ? 0xFFu : 0u;
+            for (uint32_t x = 0; x < w; x++) {
+                out[4 * x + 0] = row[4 * x + 2];
+                out[4 * x + 1] = row[4 * x + 1];
+                out[4 * x + 2] = row[4 * x + 0];
+                out[4 * x + 3] = row[4 * x + 3] | a_or;
+            }
+        } else if (fmt == FMT_A1R5G5B5 || fmt == FMT_X1R5G5B5) {
+            uint8_t a_or = (fmt == FMT_X1R5G5B5) ? 0xFFu : 0u;
+            for (uint32_t x = 0; x < w; x++) {
+                uint16_t v = (uint16_t)(row[2 * x] | (row[2 * x + 1] << 8));
+                out[4 * x + 0] = (uint8_t)(((v >> 10) & 31) * 255 / 31);
+                out[4 * x + 1] = (uint8_t)(((v >> 5) & 31) * 255 / 31);
+                out[4 * x + 2] = (uint8_t)((v & 31) * 255 / 31);
+                out[4 * x + 3] = ((v & 0x8000u) ? 0xFFu : 0u) | a_or;
+            }
+        } else if (fmt == FMT_A4R4G4B4 || fmt == FMT_X4R4G4B4) {
+            uint8_t a_or = (fmt == FMT_X4R4G4B4) ? 0xFFu : 0u;
+            for (uint32_t x = 0; x < w; x++) {
+                uint16_t v = (uint16_t)(row[2 * x] | (row[2 * x + 1] << 8));
+                out[4 * x + 0] = (uint8_t)(((v >> 8) & 15) * 17);
+                out[4 * x + 1] = (uint8_t)(((v >> 4) & 15) * 17);
+                out[4 * x + 2] = (uint8_t)((v & 15) * 17);
+                out[4 * x + 3] = (uint8_t)((((v >> 12) & 15) * 17) | a_or);
+            }
+        }
+    }
+    return dst;
+}
+
+static void rgba_to_bgra_inplace(uint8_t *buf, uint32_t w, uint32_t h, uint32_t pitch) {
+    for (uint32_t y = 0; y < h; y++) {
+        uint8_t *row = buf + y * pitch;
+        for (uint32_t x = 0; x < w; x++) {
+            uint8_t t = row[4 * x + 0];
+            row[4 * x + 0] = row[4 * x + 2];
+            row[4 * x + 2] = t;
+        }
+    }
+}
+#endif
+
 /* Creates the GL texture of a texture or standalone surface, with every level allocated. */
 static void gl_ensure(Res *t) {
     if (t->tex) return;
@@ -174,7 +309,10 @@ static void gl_ensure(Res *t) {
     glBindTexture(target, t->tex);
     uint32_t levels = t->kind == RES_SURFACE ? 1 : t->levels;
     glTexParameteri(target, GL_TEXTURE_MAX_LEVEL, levels - 1);
-    glTexParameteriv(target, GL_TEXTURE_SWIZZLE_RGBA, f->swz);
+    glTexParameteri(target, GL_TEXTURE_SWIZZLE_R, f->swz[0]);
+    glTexParameteri(target, GL_TEXTURE_SWIZZLE_G, f->swz[1]);
+    glTexParameteri(target, GL_TEXTURE_SWIZZLE_B, f->swz[2]);
+    glTexParameteri(target, GL_TEXTURE_SWIZZLE_A, f->swz[3]);
     for (int face = 0; face < (t->kind == RES_CUBE ? 6 : 1); face++)
         for (uint32_t l = 0; l < levels; l++) {
             uint32_t w = t->w >> l ? t->w >> l : 1, h = t->h >> l ? t->h >> l : 1, pitch, size;
@@ -182,8 +320,12 @@ static void gl_ensure(Res *t) {
                 glTexImage2D(face_target(t, face), l, GL_DEPTH24_STENCIL8, w, h, 0, GL_DEPTH_STENCIL,
                              GL_UNSIGNED_INT_24_8, NULL);
             else if (f->block) {
-                level_size(f, w, h, &pitch, &size);
-                glCompressedTexImage2D(face_target(t, face), l, f->ifmt, w, h, 0, size, NULL);
+                if (g_has_s3tc) {
+                    level_size(f, w, h, &pitch, &size);
+                    glCompressedTexImage2D(face_target(t, face), l, f->ifmt, w, h, 0, size, NULL);
+                } else {
+                    glTexImage2D(face_target(t, face), l, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+                }
             } else glTexImage2D(face_target(t, face), l, f->ifmt, w, h, 0, f->gfmt, f->type, NULL);
         }
 }
@@ -196,8 +338,15 @@ static void upload_level(Res *t, Res *s) {
     GLenum target = face_target(t, s->face);
     glBindTexture(t->kind == RES_CUBE ? GL_TEXTURE_CUBE_MAP : GL_TEXTURE_2D, t->tex);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    if (f->block) glCompressedTexSubImage2D(target, s->level, 0, 0, s->w, s->h, f->ifmt, s->size, GPTR(s->mem));
-    else if (s->fmt == FMT_P8) {
+    if (f->block) {
+        if (g_has_s3tc) {
+            glCompressedTexSubImage2D(target, s->level, 0, 0, s->w, s->h, f->ifmt, s->size, GPTR(s->mem));
+        } else {
+            uint8_t *rgba = decode_dxt_to_rgba(s->fmt, s->w, s->h, GPTR(s->mem));
+            glTexSubImage2D(target, s->level, 0, 0, s->w, s->h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+            free(rgba);
+        }
+    } else if (s->fmt == FMT_P8) {
         /* The indices through the current palette. PALETTEENTRY is R,G,B,flags in memory, and flags
          * is the alpha (D3DPTEXTURECAPS_ALPHAPALETTE, as on the GeForce-class cards the game was made
          * for); it used to be forced opaque, which turns any alpha-masked P8 texture into solid blocks
@@ -213,6 +362,12 @@ static void upload_level(Res *t, Res *s) {
         for (uint32_t i = 0; i < s->w * s->h; i++) rgba[i] = pal[src[i]] | opaque;
         glTexSubImage2D(target, s->level, 0, 0, s->w, s->h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
         free(rgba);
+#ifdef SH4_GLES3
+    } else if (fmt_needs_rgba_conv(s->fmt)) {
+        uint8_t *rgba = convert_d3d_to_rgba(s->fmt, s->w, s->h, s->pitch, GPTR(s->mem));
+        glTexSubImage2D(target, s->level, 0, 0, s->w, s->h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+        free(rgba);
+#endif
     } else glTexSubImage2D(target, s->level, 0, 0, s->w, s->h, f->gfmt, f->type, GPTR(s->mem));
     s->dirty = 0;
 }
@@ -288,6 +443,10 @@ static void readback(Res *s) {
     glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, surface_tex(s), s->level);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glReadPixels(0, 0, s->w, s->h, f->gfmt, f->type, GPTR(s->mem));
+#ifdef SH4_GLES3
+    if (s->fmt == FMT_A8R8G8B8 || s->fmt == FMT_X8R8G8B8)
+        rgba_to_bgra_inplace(GPTR(s->mem), s->w, s->h, s->pitch);
+#endif
     glDeleteFramebuffers(1, &fb);
     glBindFramebuffer(GL_FRAMEBUFFER, dev->fbo);
 }
@@ -315,13 +474,15 @@ void res_snapshot_front(void) {  /* called by Present with the back buffer bound
     }
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, front_fbo);
     glBlitFramebuffer(0, 0, front_w, front_h, 0, 0, front_w, front_h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, g_default_fbo);
 }
 
 /* GetFrontBuffer: the last presented image into an A8R8G8B8 image surface. */
 uint32_t res_read_front(uint32_t dst_o) {
     Res *src = res_of(dev->backbuffer), *dst = res_of(dst_o);
     if (!dst || !dst->mem || dst->fmt != FMT_A8R8G8B8) return D3DERR_INVALIDCALL;
+    uint32_t rw = src->w < dst->w ? src->w : dst->w;
+    uint32_t rh = src->h < dst->h ? src->h : dst->h;
     GLuint fb;
     glGenFramebuffers(1, &fb);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, fb);
@@ -330,8 +491,12 @@ uint32_t res_read_front(uint32_t dst_o) {
                            front_tex && front_w == src->w && front_h == src->h ? front_tex : surface_tex(src), 0);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glPixelStorei(GL_PACK_ROW_LENGTH, dst->pitch / 4);
-    glReadPixels(0, 0, src->w < dst->w ? src->w : dst->w, src->h < dst->h ? src->h : dst->h, GL_BGRA,
-                 GL_UNSIGNED_BYTE, GPTR(dst->mem));
+#ifdef SH4_GLES3
+    glReadPixels(0, 0, rw, rh, GL_RGBA, GL_UNSIGNED_BYTE, GPTR(dst->mem));
+    rgba_to_bgra_inplace(GPTR(dst->mem), rw, rh, dst->pitch);
+#else
+    glReadPixels(0, 0, rw, rh, GL_BGRA, GL_UNSIGNED_BYTE, GPTR(dst->mem));
+#endif
     glPixelStorei(GL_PACK_ROW_LENGTH, 0);
     glDeleteFramebuffers(1, &fb);
     for (uint32_t i = 0; i < dst->size; i += 4) *(uint8_t *)GPTR(dst->mem + i + 3) = 0xFF;
@@ -373,11 +538,21 @@ uint32_t res_copy_rects(uint32_t src_o, uint32_t rects, uint32_t n, uint32_t dst
             mark_dirty(dst);
         } else {         /* guest copy into a render target */
             glBindTexture(GL_TEXTURE_2D, surface_tex(dst));
-            glPixelStorei(GL_UNPACK_ROW_LENGTH, src->w);
             glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-            glTexSubImage2D(GL_TEXTURE_2D, dst->level, dx, dy, w, h, f->gfmt, f->type,
-                            GPTR(src->mem + r[1] * src->pitch + r[0] * f->bpp));
-            glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+#ifdef SH4_GLES3
+            if (fmt_needs_rgba_conv(src->fmt)) {
+                uint8_t *rgba = convert_d3d_to_rgba(src->fmt, (uint32_t)w, (uint32_t)h, src->pitch,
+                                                    GPTR(src->mem + r[1] * src->pitch + r[0] * f->bpp));
+                glTexSubImage2D(GL_TEXTURE_2D, dst->level, dx, dy, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+                free(rgba);
+            } else
+#endif
+            {
+                glPixelStorei(GL_UNPACK_ROW_LENGTH, src->w);
+                glTexSubImage2D(GL_TEXTURE_2D, dst->level, dx, dy, w, h, f->gfmt, f->type,
+                                GPTR(src->mem + r[1] * src->pitch + r[0] * f->bpp));
+                glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+            }
         }
     }
     return 0;
@@ -436,7 +611,14 @@ static uint32_t unlock_surface(Res *s) {
         const Fmt *f = fmt_info(s->fmt);
         glBindTexture(GL_TEXTURE_2D, surface_tex(s));
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, s->w, s->h, f->gfmt, f->type, GPTR(s->mem));
+#ifdef SH4_GLES3
+        if (fmt_needs_rgba_conv(s->fmt)) {
+            uint8_t *rgba = convert_d3d_to_rgba(s->fmt, s->w, s->h, s->pitch, GPTR(s->mem));
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, s->w, s->h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+            free(rgba);
+        } else
+#endif
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, s->w, s->h, f->gfmt, f->type, GPTR(s->mem));
     }
     return 0;
 }

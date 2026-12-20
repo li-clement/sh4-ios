@@ -215,6 +215,10 @@ void host_thread_resume(HostThread *t) {
 
 void host_thread_signal(HostThread *t, int sig) { pthread_kill(t->pt, sig); }
 
+#ifndef MAP_NORESERVE
+#define MAP_NORESERVE 0
+#endif
+
 void *host_arena_reserve(void) {
     void *p = mmap(NULL, 1ull << 32, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
     if (p == MAP_FAILED) rt_fatal("cannot reserve the 4 GB guest arena");
@@ -222,7 +226,8 @@ void *host_arena_reserve(void) {
 }
 
 void host_arena_commit(uint32_t va, uint32_t len) {
-    uintptr_t lo = va & ~0xFFFu, hi = ((uintptr_t)va + len + 0xFFF) & ~(uintptr_t)0xFFF;
+    uintptr_t mask = (uintptr_t)sysconf(_SC_PAGESIZE) - 1;
+    uintptr_t lo = va & ~mask, hi = ((uintptr_t)va + len + mask) & ~mask;
     if (mprotect((uint8_t *)g_xbox_mem_offset + lo, hi - lo, PROT_READ | PROT_WRITE))
         rt_fatal("cannot commit guest memory %08X", va);
 }

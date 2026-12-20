@@ -9,3 +9,6 @@ dist/
 sh4-progs.bin
 icon.jpg.bak
 /test/
+.DS_Store
+**/.DS_Store
+**/xcuserdata/

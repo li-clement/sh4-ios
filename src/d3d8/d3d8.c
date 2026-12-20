@@ -127,22 +127,45 @@ METHOD(d3d_GetAdapterMonitor, 2) { return 1; }
 static uint32_t device_vtable(void);
 static void device_reset(uint32_t pp);
 
+int g_has_clip_control = 0;
+int g_has_depth_clamp = 1;
+int g_has_s3tc = 1;
+GLuint g_default_fbo = 0;
+
 /* The GL context, made by the launcher or the first CreateDevice. */
 void gl_context_open(void) {
     static SDL_GLContext ctx;
     if (ctx) return;
-    /* 4.5 core has glClipControl; older contexts are tried so the log says what the driver offers. */
-    static const int versions[][2] = {{4, 6}, {4, 5}, {4, 3}};
-    for (int i = 0; i < 3 && !ctx; i++) {
+#ifdef SH4_GLES3
+#if defined(__APPLE__) && !TARGET_OS_IPHONE
+    /* On macOS, ask SDL2 to load ANGLE (libEGL.dylib + libGLESv2.dylib -> Metal). */
+    SDL_SetHint(SDL_HINT_OPENGL_ES_DRIVER, "1");
+#endif
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+    ctx = SDL_GL_CreateContext(rt_window);
+    if (!ctx) rt_fatal("no OpenGL ES 3.0 context (ANGLE/EAGL): %s", SDL_GetError());
+#else
+    /* 4.5 core has glClipControl; 4.1 core is the maximum on macOS (falls back to shader Y/Z remap). */
+    static const int versions[][2] = {{4, 6}, {4, 5}, {4, 3}, {4, 1}};
+#ifdef __APPLE__
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
+#endif
+    for (int i = 0; i < 4 && !ctx; i++) {
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, versions[i][0]);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, versions[i][1]);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
         ctx = SDL_GL_CreateContext(rt_window);
         if (!ctx) rt_log("GL %d.%d core: %s", versions[i][0], versions[i][1], SDL_GetError());
     }
-    if (!ctx) rt_fatal("no OpenGL 4.3+ core context: %s", SDL_GetError());
+    if (!ctx) rt_fatal("no OpenGL 4.1+ core context: %s", SDL_GetError());
+#endif
     SDL_GL_SetSwapInterval(1);
     gl_load();
+    GLint dfbo = 0;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &dfbo);
+    g_default_fbo = (GLuint)dfbo;
 }
 
 METHOD(d3d_CreateDevice, 7) {
@@ -152,12 +175,28 @@ METHOD(d3d_CreateDevice, 7) {
     if (!dev) {
         gl_context_open();
         rt_log("GL: %s / %s", glGetString(GL_RENDERER), glGetString(GL_VERSION));
-        GLint n_ext = 0, clip_control = 0;
+        GLint n_ext = 0, clip_control = 0, depth_clamp = 0, s3tc = 0;
         glGetIntegerv(GL_NUM_EXTENSIONS, &n_ext);
-        for (GLint i = 0; i < n_ext; i++)
-            if (!strcmp((const char *)glGetStringi(GL_EXTENSIONS, i), "GL_ARB_clip_control")) clip_control = 1;
-        if (!clip_control) rt_log("GL: no ARB_clip_control, the image will be upside down");
-        glClipControl(GL_UPPER_LEFT, GL_ZERO_TO_ONE);  /* D3D's y-down rows and [0,1] depth */
+        for (GLint i = 0; i < n_ext; i++) {
+            const char *ext = (const char *)glGetStringi(GL_EXTENSIONS, i);
+            if (!ext) continue;
+            if (!strcmp(ext, "GL_ARB_clip_control") || !strcmp(ext, "GL_EXT_clip_control")) clip_control = 1;
+            if (!strcmp(ext, "GL_EXT_depth_clamp") || !strcmp(ext, "GL_ARB_depth_clamp")) depth_clamp = 1;
+            if (!strcmp(ext, "GL_EXT_texture_compression_s3tc") || !strcmp(ext, "GL_ANGLE_texture_compression_dxt5")) s3tc = 1;
+        }
+        g_has_clip_control = (clip_control && glClipControl != NULL);
+#ifdef SH4_GLES3
+        g_has_depth_clamp = depth_clamp;
+        g_has_s3tc = s3tc;
+#else
+        g_has_depth_clamp = 1;
+        g_has_s3tc = 1;
+#endif
+        if (g_has_clip_control) {
+            glClipControl(GL_UPPER_LEFT, GL_ZERO_TO_ONE);  /* D3D's y-down rows and [0,1] depth */
+        } else {
+            rt_log("GL: no clip_control, using vertex-shader Y/Z remap (depth_clamp=%d, s3tc=%d)", g_has_depth_clamp, g_has_s3tc);
+        }
         dev = calloc(1, sizeof *dev);
         dev->obj = com_new(device_vtable(), 16);
         res_init_vtables();
@@ -302,12 +341,13 @@ METHOD(dev_ShowCursor, 2) { return 0; }
 METHOD(dev_Reset, 2) { device_reset(ARG(1)); return 0; }
 
 METHOD(dev_Present, 5) {
+    rt_wait_foreground();
     int ww, wh;
     SDL_GL_GetDrawableSize(rt_window, &ww, &wh);
     Res *bb = res_of(dev->backbuffer);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, dev->fbo);
     glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, bb->tex, 0);
-    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, g_default_fbo);
     glDisable(GL_SCISSOR_TEST);
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -318,6 +358,7 @@ METHOD(dev_Present, 5) {
     res_snapshot_front();
     static int frame;
     rt_frame++;
+    sh4_cheats_tick();
     /* debugging: SH4_SHOT=dir writes frames 0-9, then every SH4_SHOT_EVERY-th (30), as PPM */
     const char *shot = getenv("SH4_SHOT"), *every = getenv("SH4_SHOT_EVERY");
     if (shot && (frame++ < 10 || frame % (every ? atoi(every) : 30) == 1)) {
@@ -400,12 +441,13 @@ METHOD(dev_GetDepthStencilSurface, 2) {
     MEM32(ARG(1)) = dev->ds;
     return dev->ds ? 0 : 0x88760870u;  /* D3DERR_NOTFOUND */
 }
-METHOD(dev_BeginScene, 1) { return 0; }
+METHOD(dev_BeginScene, 1) { rt_wait_foreground(); return 0; }
 METHOD(dev_EndScene, 1) { return 0; }
 
 static void apply_viewport_scissor(int scissor);
 
 METHOD(dev_Clear, 7) {
+    rt_wait_foreground();
     uint32_t flags = ARG(3), c = ARG(4);
     GLbitfield mask = 0;
     if (flags & 1) {
@@ -653,7 +695,7 @@ static void apply_render_states(void) {
     if (rs[22] == 1) glDisable(GL_CULL_FACE);
     else {
         glEnable(GL_CULL_FACE);
-        glFrontFace(GL_CW);
+        glFrontFace(g_has_clip_control ? GL_CW : GL_CCW);
         glCullFace(rs[22] == 2 ? GL_FRONT : GL_BACK);  /* CULL_CW drops clockwise (front) faces */
     }
     if (rs[52] && dev->ds) {
@@ -664,7 +706,9 @@ static void apply_render_states(void) {
     } else glDisable(GL_STENCIL_TEST);
     uint32_t cw = rs[168];
     glColorMask(cw & 1, (cw >> 1) & 1, (cw >> 2) & 1, (cw >> 3) & 1);
+#ifndef SH4_GLES3
     glPolygonMode(GL_FRONT_AND_BACK, rs[8] == 1 ? GL_POINT : rs[8] == 2 ? GL_LINE : GL_FILL);
+#endif
     if (rs[47]) { glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(0, -(float)rs[47]); }  /* ZBIAS */
     else glDisable(GL_POLYGON_OFFSET_FILL);
 }
@@ -689,7 +733,11 @@ static void attrib(int loc, int type, GLsizei stride, uintptr_t off) {
     glEnableVertexAttribArray(loc);
     switch (type) {
     case 0: case 1: case 2: case 3: glVertexAttribPointer(loc, type + 1, GL_FLOAT, 0, stride, (void *)off); break;
+#ifdef SH4_GLES3
+    case 4: glVertexAttribPointer(loc, 4, GL_UNSIGNED_BYTE, 1, stride, (void *)off); break;  /* D3DCOLOR: swizzled .bgra in VS */
+#else
     case 4: glVertexAttribPointer(loc, GL_BGRA, GL_UNSIGNED_BYTE, 1, stride, (void *)off); break;  /* D3DCOLOR */
+#endif
     case 5: glVertexAttribPointer(loc, 4, GL_UNSIGNED_BYTE, 0, stride, (void *)off); break;        /* UBYTE4 */
     case 6: glVertexAttribPointer(loc, 2, GL_SHORT, 0, stride, (void *)off); break;
     case 7: glVertexAttribPointer(loc, 4, GL_SHORT, 0, stride, (void *)off); break;
@@ -756,7 +804,7 @@ static void draw_setup(const uintptr_t *base, const GLuint *bufs, uint32_t up_st
     int rhw = setup_attribs(base, bufs, up_stride, present);
     /* Screen-space vertices are never clipped by depth in D3D; UI quads sit at z = 0 or 1 exactly,
      * which nouveau's rounding pushes just outside the clip volume. */
-    if (rhw) glEnable(GL_DEPTH_CLAMP); else glDisable(GL_DEPTH_CLAMP);
+    if (g_has_depth_clamp) { if (rhw) glEnable(GL_DEPTH_CLAMP); else glDisable(GL_DEPTH_CLAMP); }
     shader_bind_for_draw(rhw, dev->vs, present);
 }
 
@@ -798,8 +846,18 @@ METHOD(dev_DrawIndexedPrimitive, 6) {
     draw_setup(base, bufs, 0);
     gl_buffer(ib, GL_ELEMENT_ARRAY_BUFFER);
     int is32 = ib->fmt == FMT_INDEX32;
-    glDrawElementsBaseVertex(prim_mode(ARG(1)), prim_verts(ARG(1), ARG(5)), is32 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT,
-                             (void *)(uintptr_t)(ARG(4) * (is32 ? 4 : 2)), dev->base_vertex);
+    if (glDrawElementsBaseVertex) {
+        glDrawElementsBaseVertex(prim_mode(ARG(1)), prim_verts(ARG(1), ARG(5)), is32 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT,
+                                 (void *)(uintptr_t)(ARG(4) * (is32 ? 4 : 2)), dev->base_vertex);
+    } else {
+        if (dev->base_vertex) {
+            for (int s = 0; s < 16; s++) base[s] += (uintptr_t)dev->base_vertex * dev->stride[s];
+            int present[16];
+            setup_attribs(base, bufs, 0, present);
+        }
+        glDrawElements(prim_mode(ARG(1)), prim_verts(ARG(1), ARG(5)), is32 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT,
+                       (void *)(uintptr_t)(ARG(4) * (is32 ? 4 : 2)));
+    }
     return 0;
 }
 

@@ -77,6 +77,7 @@ void ds_track_write(const float *lr, int frames) {
 }
 void ds_track_clear(void) { if (mx) { SDL_LockMutex(mx); track_rd = track_wr; SDL_UnlockMutex(mx); } }
 void ds_track_pause(int on) { track_paused = on; }
+void ds_pause(int paused) { if (audio) SDL_PauseAudioDevice(audio, paused); }
 
 static void mix(void *ud, Uint8 *stream, int len) {
     (void)ud;

@@ -582,21 +582,31 @@ static void mm_timer_thread(void *unused) {
             }
             if (t->live && t->due < next) next = t->due;
         }
+        uint64_t wait = next > now ? next - now : 0;
+#ifdef __APPLE__
+        struct timespec rel = {(time_t)(wait / 1000000000ull), (long)(wait % 1000000000ull)};
+        pthread_cond_timedwait_relative_np(&mm_cv, &mm_mx, &rel);
+#else
         struct timespec ts;
         clock_gettime(CLOCK_MONOTONIC, &ts);
-        uint64_t wait = next > now ? next - now : 0, abs_ns = (uint64_t)ts.tv_sec * 1000000000ull + ts.tv_nsec + wait;
+        uint64_t abs_ns = (uint64_t)ts.tv_sec * 1000000000ull + ts.tv_nsec + wait;
         ts.tv_sec = abs_ns / 1000000000ull;
         ts.tv_nsec = abs_ns % 1000000000ull;
         pthread_cond_timedwait(&mm_cv, &mm_mx, &ts);
+#endif
     }
 }
 WINAPI(timeSetEvent, "timeSetEvent", 5) {
     pthread_mutex_lock(&mm_mx);
     if (!mm_thread_up) {
+#ifdef __APPLE__
+        pthread_cond_init(&mm_cv, NULL);
+#else
         pthread_condattr_t ca;
         pthread_condattr_init(&ca);
         pthread_condattr_setclock(&ca, CLOCK_MONOTONIC);
         pthread_cond_init(&mm_cv, &ca);
+#endif
         mm_thread_up = 1;
         rt_spawn(mm_timer_thread, NULL, 256u << 10);
     }
@@ -1099,7 +1109,12 @@ WINAPI(LoadLibraryA, "LoadLibraryA", 1) {
 }
 WINAPI(GetProcAddress, "GetProcAddress", 2) {
     if (ARG(1) < 0x10000) return 0;
+#ifdef __APPLE__
+    extern const Bridge __start_game_bridges[] __asm("section$start$__DATA$game_bridges");
+    extern const Bridge __stop_game_bridges[] __asm("section$end$__DATA$game_bridges");
+#else
     extern const Bridge __start_game_bridges[], __stop_game_bridges[];
+#endif
     for (const Bridge *b = __start_game_bridges; b < __stop_game_bridges; b++)
         if (!strcmp(b->name, GSTR(ARG(1)))) return rt_host_fn(b->name, b->fn);
     if (rt_trace) rt_log("GetProcAddress(%s): not bridged", GSTR(ARG(1)));

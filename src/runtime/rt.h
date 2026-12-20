@@ -21,8 +21,13 @@ static inline uint32_t GVA(const void *p) {
  * CDECL(cname, "export"): the caller pops the arguments.
  * The body reads ARG(i) and returns EAX. */
 typedef struct Bridge { const char *name; void (*fn)(void); } Bridge;
+#ifdef __APPLE__
+#define BRIDGE_REG(cname, ename) \
+    static const Bridge cname##_reg __attribute__((used, section("__DATA,game_bridges"), aligned(8))) = { ename, cname }
+#else
 #define BRIDGE_REG(cname, ename) \
     static const Bridge cname##_reg __attribute__((used, section("game_bridges"), aligned(8))) = { ename, cname }
+#endif
 #define WINAPI(cname, ename, n) \
     static uint32_t cname##_impl(void); \
     static void cname(void) { uint32_t _r = cname##_impl(); g_eax = _r; g_esp += 4 + 4 * (n); } \
@@ -40,7 +45,10 @@ _Noreturn void rt_fatal(const char *fmt, ...) __attribute__((format(printf, 1, 2
 void rt_dump_thread(void);
 extern int rt_frame;                 /* frames presented so far */
 extern int rt_trace;                 /* SH4_TRACE=1: log every bridged call */
+extern int rt_cheat_hp;              /* cheat_hp=1: infinite health */
+extern int rt_cheat_ammo;            /* cheat_ammo=1: infinite ammo */
 extern char rt_game_dir[512];        /* folder with sh4.exe and data/ */
+void sh4_cheats_tick(void);          /* src/game/sh4.c */
 uint32_t galloc(uint32_t size);      /* guest heap, 16-byte aligned, zeroed */
 void gfree(uint32_t va);
 uint32_t grealloc(uint32_t va, uint32_t size);
@@ -70,7 +78,23 @@ int rt_format(char *out, size_t n, const char *fmt, uint32_t args);
 /* user32.c */
 extern struct SDL_Window *rt_window;
 void rt_pump_events(void);
+void rt_wait_foreground(void);
 void rt_window_open(void);
+
+/* dsound.c */
+void ds_pause(int paused);
+
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+/* ios_bridge.m */
+int ios_is_background(void);
+void ios_set_background(int bg);
+void ios_attach_window_scene(void);
+void ios_vpad_state(int16_t axes[4], uint16_t *buttons, uint8_t *dpad);
+void ios_vpad_set_hw_connected(int connected);
+#endif
+#endif
 
 /* kernel32.c */
 void rt_thread_init_main(uint32_t stack_size);

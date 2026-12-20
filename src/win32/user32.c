@@ -2,6 +2,9 @@
 #include "../runtime/rt.h"
 #include <SDL2/SDL.h>
 #include <ctype.h>
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
 
 /* ---- printf family: format string and arguments live in guest memory ---- */
 
@@ -66,10 +69,44 @@ SDL_Window *rt_window;
 static uint32_t wndproc;
 static int quit_posted;
 
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+static int SDLCALL ios_event_filter(void *userdata, SDL_Event *e) {
+    (void)userdata;
+    switch (e->type) {
+    case SDL_APP_WILLENTERBACKGROUND:
+    case SDL_APP_DIDENTERBACKGROUND:
+        ios_set_background(1);
+        ds_pause(1);
+        return 0;
+    case SDL_APP_WILLENTERFOREGROUND:
+    case SDL_APP_DIDENTERFOREGROUND:
+        ios_set_background(0);
+        ds_pause(0);
+        return 0;
+    }
+    return 1;
+}
+
+void rt_wait_foreground(void) {
+    if (!ios_is_background()) return;
+    ds_pause(1);
+    while (ios_is_background() && !quit_posted) {
+        SDL_Event e;
+        while (SDL_PollEvent(&e))
+            if (e.type == SDL_QUIT) { rt_log("window closed"); quit_posted = 1; }
+        SDL_Delay(20);
+    }
+    if (!quit_posted) ds_pause(0);
+}
+#else
+void rt_wait_foreground(void) {}
+#endif
+
 void rt_pump_events(void) {
     SDL_Event e;
     while (SDL_PollEvent(&e))
         if (e.type == SDL_QUIT) { rt_log("window closed"); quit_posted = 1; }
+    rt_wait_foreground();
 }
 
 WINAPI(LoadCursorA, "LoadCursorA", 2) { return 1; }
@@ -83,12 +120,22 @@ void rt_window_open(void) {
         SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");  /* let SIGTERM/SIGINT stop the port */
         if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER | SDL_INIT_TIMER))
             rt_fatal("SDL_Init: %s", SDL_GetError());
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+        SDL_SetEventFilter(ios_event_filter, NULL);
+#endif
         /* A scripted run (SH4_KEYS) stays off screen, unless SH4_SHOW is set to watch it: either way it
          * never reads the real keyboard. */
-        rt_window = SDL_CreateWindow("Silent Hill 4", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 720,
-                                     SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE |
-                                         (getenv("SH4_KEYS") && !getenv("SH4_SHOW") ? SDL_WINDOW_HIDDEN : 0));
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+        Uint32 wflags = SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_ALLOW_HIGHDPI;
+#else
+        Uint32 wflags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE |
+                        (getenv("SH4_KEYS") && !getenv("SH4_SHOW") ? SDL_WINDOW_HIDDEN : 0);
+#endif
+        rt_window = SDL_CreateWindow("Silent Hill 4", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1280, 720, wflags);
         if (!rt_window) rt_fatal("SDL_CreateWindow: %s", SDL_GetError());
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+        ios_attach_window_scene();
+#endif
     }
 }
 WINAPI(CreateWindowExA, "CreateWindowExA", 12) {

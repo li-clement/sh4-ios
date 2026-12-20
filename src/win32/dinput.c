@@ -317,13 +317,16 @@ static uint32_t axis(uint32_t dev, int v) {  /* SDL -32768..32767 to the range t
 enum { OBJ_AXIS, OBJ_BUTTON, OBJ_POV };
 static const uint32_t axis_guid[4] = {0xA36D02E0u, 0xA36D02E1u, 0xA36D02F4u, 0xA36D02F5u};  /* X Y Rx Ry */
 
-static int32_t pad_axis(SDL_GameController *c, uint32_t dev, int i) {
+static int32_t pad_axis(SDL_GameController *c, uint32_t dev, int i, const int16_t vaxes[4]) {
     static const SDL_GameControllerAxis ax[4] = {SDL_CONTROLLER_AXIS_LEFTX, SDL_CONTROLLER_AXIS_LEFTY,
                                                  SDL_CONTROLLER_AXIS_RIGHTX, SDL_CONTROLLER_AXIS_RIGHTY};
-    return (int32_t)axis(dev, c ? SDL_GameControllerGetAxis(c, ax[i]) : 0);
+    int hw = c ? SDL_GameControllerGetAxis(c, ax[i]) : 0;
+    int vv = vaxes ? vaxes[i] : 0;
+    int v = abs(vv) > abs(hw) ? vv : hw;
+    return (int32_t)axis(dev, v);
 }
 
-static int pad_button(SDL_GameController *c, int i) {
+static int pad_button(SDL_GameController *c, int i, uint16_t vbtns) {
     static const SDL_GameControllerButton bt[12] = {
         SDL_CONTROLLER_BUTTON_X,
 #ifdef __SWITCH__  /* Nintendo's way round: action on A (east), cancel on B (south) */
@@ -334,16 +337,22 @@ static int pad_button(SDL_GameController *c, int i) {
         SDL_CONTROLLER_BUTTON_Y,
         SDL_CONTROLLER_BUTTON_LEFTSHOULDER, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, 0, 0, SDL_CONTROLLER_BUTTON_BACK,
         SDL_CONTROLLER_BUTTON_START, SDL_CONTROLLER_BUTTON_LEFTSTICK, SDL_CONTROLLER_BUTTON_RIGHTSTICK};
-    if (!c || i >= 12) return 0;
+    if (i >= 12) return 0;
+    if ((vbtns >> i) & 1) return 1;
+    if (!c) return 0;
     if (i == 6 || i == 7)
         return SDL_GameControllerGetAxis(c, i == 6 ? SDL_CONTROLLER_AXIS_TRIGGERLEFT : SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 16000;
     return SDL_GameControllerGetButton(c, bt[i]);
 }
 
-static uint32_t pad_pov(SDL_GameController *c) {  /* hundredths of a degree clockwise from north */
-    if (!c) return 0xFFFFFFFFu;
-    int dx = SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_RIGHT) - SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_LEFT);
-    int dy = SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_DOWN) - SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_UP);
+static uint32_t pad_pov(SDL_GameController *c, uint8_t vdpad) {  /* hundredths of a degree clockwise from north */
+    int dx = 0, dy = 0;
+    if (c) {
+        dx += SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_RIGHT) - SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_LEFT);
+        dy += SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_DOWN) - SDL_GameControllerGetButton(c, SDL_CONTROLLER_BUTTON_DPAD_UP);
+    }
+    if (vdpad & 8) dx = 1; else if (vdpad & 4) dx = -1;
+    if (vdpad & 2) dy = 1; else if (vdpad & 1) dy = -1;
     static const int pov[3][3] = {{31500, 0, 4500}, {27000, -1, 9000}, {22500, 18000, 13500}};
     return (dx || dy) ? (uint32_t)pov[dy + 1][dx + 1] : 0xFFFFFFFFu;
 }
@@ -352,6 +361,13 @@ static uint32_t pad_pov(SDL_GameController *c) {  /* hundredths of a degree cloc
  * dwFlags) names an object by GUID and/or type and instance, and where its value goes. */
 static void pad_state(uint32_t dev, uint32_t out, uint32_t size) {
     SDL_GameController *c = get_pad();
+    int16_t vaxes[4] = {0, 0, 0, 0};
+    uint16_t vbtns = 0;
+    uint8_t vdpad = 0;
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+    ios_vpad_set_hw_connected(c != NULL);
+    ios_vpad_state(vaxes, &vbtns, &vdpad);
+#endif
     memset(GPTR(out), 0, size);
     uint32_t fmt = DEV_FORMAT(dev), n = fmt ? MEM32(fmt + 16) : 0, objs = fmt ? MEM32(fmt + 20) : 0;
     int next[3] = {0, 0, 0};
@@ -370,9 +386,9 @@ static void pad_state(uint32_t dev, uint32_t out, uint32_t size) {
             inst = (type & 0xFFFF00u) == 0xFFFF00u ? next[kind]++ : (int)((type >> 8) & 0xFFFF);
         }
         if (ofs + 4 > size) continue;
-        if (kind == OBJ_AXIS) MEM32(out + ofs) = inst < 4 ? (uint32_t)pad_axis(c, dev, inst) : axis(dev, 0);
-        else if (kind == OBJ_BUTTON) *(uint8_t *)GPTR(out + ofs) = pad_button(c, inst) ? 0x80 : 0;
-        else MEM32(out + ofs) = inst == 0 ? pad_pov(c) : 0xFFFFFFFFu;
+        if (kind == OBJ_AXIS) MEM32(out + ofs) = inst < 4 ? (uint32_t)pad_axis(c, dev, inst, vaxes) : axis(dev, 0);
+        else if (kind == OBJ_BUTTON) *(uint8_t *)GPTR(out + ofs) = pad_button(c, inst, vbtns) ? 0x80 : 0;
+        else MEM32(out + ofs) = inst == 0 ? pad_pov(c, vdpad) : 0xFFFFFFFFu;
     }
 }
 
@@ -508,7 +524,12 @@ METHOD(di_CreateDevice, 4) {
  * Force-feedback enumerations included: its effects rumble the pad (dev_CreateEffect). */
 METHOD(di_EnumDevices, 5) {
     uint32_t type = ARG(1) & 0xFF;
-    if ((type == 0 || type == 4 || type == 0x14 || type == 0x15) && get_pad()) {
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+    int has_pad = 1;  /* virtual touch gamepad is always available on iOS */
+#else
+    int has_pad = get_pad() != NULL;
+#endif
+    if ((type == 0 || type == 4 || type == 0x14 || type == 0x15) && has_pad) {
         uint32_t di = galloc(580), a[2] = {di, ARG(3)};
         fill_instance(di, DEV_PAD);
         guest_call(ARG(2), 2, a, 1);

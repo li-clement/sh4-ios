@@ -18,6 +18,8 @@ enum {
 #define E_NOINTERFACE 0x80004002u
 
 void gl_context_open(void);
+extern int g_has_clip_control, g_has_depth_clamp, g_has_s3tc;
+extern GLuint g_default_fbo;
 void launcher_run(void);  /* launcher.c */
 
 enum { RES_TEXTURE = 1, RES_CUBE, RES_SURFACE, RES_VB, RES_IB };

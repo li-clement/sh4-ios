@@ -1,0 +1,733 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0679B8645F0C96C4AFDB3DE8 /* recomp_0000.c in Sources */ = {isa = PBXBuildFile; fileRef = 20017B2353A83519A897D710 /* recomp_0000.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		0A080D8A4985BDA80098BBD6 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A6D42FC6F7B98819B0BB8B2D /* AVFoundation.framework */; };
+		0CBD004DFBCCEA74F31236B1 /* user32.c in Sources */ = {isa = PBXBuildFile; fileRef = 7656B2FF937BA0D36F940817 /* user32.c */; };
+		0E312D2A6214733E4536F330 /* CoreMedia.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DBC57916DD0942C150C9FC5A /* CoreMedia.framework */; };
+		0E32A9A7D038316DDDF3EAC3 /* libswscale.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = E881960033AB44CE7F1970F1 /* libswscale.xcframework */; };
+		0EFD8B5BCDA6F9FE32E78460 /* recomp_0029.c in Sources */ = {isa = PBXBuildFile; fileRef = 7789F6B69BE2EF48112F7758 /* recomp_0029.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		12FF284FA69E6D9BDC8E54F1 /* recomp_0003.c in Sources */ = {isa = PBXBuildFile; fileRef = F39B4440BD7C76EF55E11317 /* recomp_0003.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		15B0CB58F88EB30F8FD080CC /* recomp_0026.c in Sources */ = {isa = PBXBuildFile; fileRef = FD79DF0AF55FD659FCD1076C /* recomp_0026.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		16FDEB1EE7AE6CA7E904CB5F /* CoreAudio.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0595CD053A0D3BC7D6925FC /* CoreAudio.framework */; };
+		1969A1E6FD949B1FFAED032E /* recomp_0012.c in Sources */ = {isa = PBXBuildFile; fileRef = B229FBFE8DEB9F9A63C469EE /* recomp_0012.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		1B140C262FAD51210C1F817D /* recomp_0019.c in Sources */ = {isa = PBXBuildFile; fileRef = ACA797959A7DC37D103AB057 /* recomp_0019.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		1C5375620A1C9BF035C69BA3 /* recomp_0017.c in Sources */ = {isa = PBXBuildFile; fileRef = 7FB2F4C75004607B500DD503 /* recomp_0017.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		1C5B1219C4E2E9270F53E550 /* recomp_dispatch.c in Sources */ = {isa = PBXBuildFile; fileRef = 1C190618B003DCDB81F6B4C7 /* recomp_dispatch.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		1E08A285F6239FC38104C3B4 /* recomp_0038.c in Sources */ = {isa = PBXBuildFile; fileRef = C49E463557A5D0EBB5BAB3C4 /* recomp_0038.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		226F6EB29B529F7358E6A716 /* recomp_0039.c in Sources */ = {isa = PBXBuildFile; fileRef = D43DA62DAD8E18C0315C8D0F /* recomp_0039.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		2C2528E94D3368CC5B5C7D09 /* recomp_0024.c in Sources */ = {isa = PBXBuildFile; fileRef = 6700AB84DFD88A1390A9108D /* recomp_0024.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		35ADECEC553B251CADC429D0 /* recomp_0002.c in Sources */ = {isa = PBXBuildFile; fileRef = 1E86E659FE55C6C5E6AAD4A8 /* recomp_0002.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		38AC8CABF47F70A7A866FCD0 /* host.c in Sources */ = {isa = PBXBuildFile; fileRef = B51A85224902352E930B3C96 /* host.c */; };
+		3A52452D8A880933C9B1360C /* CoreHaptics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B722758782BED7B53CD4BC05 /* CoreHaptics.framework */; };
+		3C6216596F09A858D8B3D2D6 /* recomp_0006.c in Sources */ = {isa = PBXBuildFile; fileRef = 02D534BC8792BFD042BD11B5 /* recomp_0006.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		3C91F26FFE8D22E7B50291E0 /* recomp_0031.c in Sources */ = {isa = PBXBuildFile; fileRef = 16FFA84F32F8426CB22BDCB4 /* recomp_0031.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		3CCE13C426AADF2000EFE70D /* GameController.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6410734AA5B07A7378584357 /* GameController.framework */; };
+		3E07EDF81236A8EC4A36DBBA /* ios_bridge.m in Sources */ = {isa = PBXBuildFile; fileRef = FF53669E587E0886BD68D6F0 /* ios_bridge.m */; };
+		3E54B0EF39C9B9A275B7FE43 /* recomp_0028.c in Sources */ = {isa = PBXBuildFile; fileRef = 19D5564444B3DD0624009E52 /* recomp_0028.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		41CDB24D74DC917F91B18689 /* recomp_0009.c in Sources */ = {isa = PBXBuildFile; fileRef = 9862A1F79752D3A8942C528A /* recomp_0009.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		47824BF9659C04B3EECE267D /* recomp_0035.c in Sources */ = {isa = PBXBuildFile; fileRef = A48874CB4ED9E9958AC17CFD /* recomp_0035.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		478E23AF05FB9DF8DE5ABD01 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 789B5CD7956F1674A1BDE5B5 /* QuartzCore.framework */; };
+		4C5683875E9C91B453B6D97B /* VideoToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A2B4226B2D051ED395FCABC /* VideoToolbox.framework */; };
+		4F4633D5F55498FD30B2587B /* recomp_0021.c in Sources */ = {isa = PBXBuildFile; fileRef = 7F54B878251F74250F75F723 /* recomp_0021.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		54AD1BEF34D3C55A50339B71 /* CoreVideo.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 513999A2BDE89D5CDB48FE9E /* CoreVideo.framework */; };
+		690FD810EFF4F481A58C8DF7 /* recomp_0018.c in Sources */ = {isa = PBXBuildFile; fileRef = C9CE137DC5351945D44D96F3 /* recomp_0018.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		6AE917B7330851E3D8D0CC4D /* OpenGLES.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C907B893BC3E000AE7268E9B /* OpenGLES.framework */; };
+		6ECFCAEB3CA23CBABF703F6F /* libavformat.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = FA56CE513345A8FE65193767 /* libavformat.xcframework */; };
+		6F7B59F04D57D69B73B67BC6 /* CoreMotion.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B3A69040DA76EFFCBF839C6C /* CoreMotion.framework */; };
+		726A99C4C93C2D29512F97E9 /* recomp_0010.c in Sources */ = {isa = PBXBuildFile; fileRef = 058EA763AD12BDF6D0DDC5E1 /* recomp_0010.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		77FF3BDAF3E706BC9CB390E7 /* recomp_0023.c in Sources */ = {isa = PBXBuildFile; fileRef = A23817A9E4ADF7EE671CE4C3 /* recomp_0023.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		78AE8920E5F1DAC1720918E6 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 95D33EDD09450B39E3ADC0FF /* AudioToolbox.framework */; };
+		79CF2937128625ED453BA4F2 /* recomp_0004.c in Sources */ = {isa = PBXBuildFile; fileRef = 3BE810203889F5B5AA0CA897 /* recomp_0004.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		7AB6328440555595713C5CEA /* rt_core.c in Sources */ = {isa = PBXBuildFile; fileRef = 3C16166D177E38432AC2BEB7 /* rt_core.c */; };
+		7BE80C38892BC3043C8AC83B /* SDL2.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 45BCACF6C30F431BE6C608F1 /* SDL2.xcframework */; };
+		82DABBF7A7A45AD4448CC827 /* libavcodec.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B6AF83010F24A965209D4E2B /* libavcodec.xcframework */; };
+		84009EFA2E89B6B0FC8E45F1 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DE3D6872F9BD0E7AC1CC701 /* UIKit.framework */; };
+		875D560ACD636ADF7828A416 /* libiconv.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 70E9D60514DC819C6AEB6D00 /* libiconv.tbd */; };
+		87CFDA3A6A6F67D8C4F28234 /* recomp_0013.c in Sources */ = {isa = PBXBuildFile; fileRef = B4A0D10D171889D87F79DB97 /* recomp_0013.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		8CCC4D79C7B24F1D62A5FEBC /* libavutil.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = FB0349ECABCE1D33AED8548D /* libavutil.xcframework */; };
+		8E3EC1F081676C6129FC2E03 /* d3d8_shader.c in Sources */ = {isa = PBXBuildFile; fileRef = 3300952F2AF2F5C37483A1EC /* d3d8_shader.c */; };
+		94F4A347A7F4E4A6181B16F5 /* movie.c in Sources */ = {isa = PBXBuildFile; fileRef = 1350B38452C2A34B3D22E0A3 /* movie.c */; };
+		971C504180D51BA1C11ADB6B /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E978016C8ED6C7C09D9B4D02 /* Metal.framework */; };
+		977374C0D22525511365B873 /* recomp_0020.c in Sources */ = {isa = PBXBuildFile; fileRef = B6B6E913FA938050251D0284 /* recomp_0020.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		97B0D0B830600ECE4ADEF1B9 /* recomp_0007.c in Sources */ = {isa = PBXBuildFile; fileRef = 46514F89B4A4C057454C5A55 /* recomp_0007.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		9A3F27500F6E8A0D4FB33EB8 /* recomp_stubs_unresolved.c in Sources */ = {isa = PBXBuildFile; fileRef = B3860FFBECBD322B86B0212D /* recomp_stubs_unresolved.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		9ACD3023CB82A8F30B275F2B /* libbz2.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D882EC71E974DCB0A330B57 /* libbz2.tbd */; };
+		A10A80C3BBC8DBB225AD3B7F /* recomp_0027.c in Sources */ = {isa = PBXBuildFile; fileRef = D16126B690D8CFAEF16CA5A9 /* recomp_0027.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		A4D62E7C0E1A3C79077533F5 /* recomp_0011.c in Sources */ = {isa = PBXBuildFile; fileRef = 1879755DCF5EDC991413F82A /* recomp_0011.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		A640D374BB79C32CA39CB4A1 /* recomp_0015.c in Sources */ = {isa = PBXBuildFile; fileRef = 26CD7E3F5AD51CD4283192EE /* recomp_0015.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		AA4A3FF6FC63F6A11DF712F2 /* gl.c in Sources */ = {isa = PBXBuildFile; fileRef = CAFA472942CCE036800E84DC /* gl.c */; };
+		AC7452BD3E5BB239A0BB1FC9 /* recomp_0032.c in Sources */ = {isa = PBXBuildFile; fileRef = D742039992C8F744E13E07C0 /* recomp_0032.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		AF61ADAD008C1CBA8A143F36 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9DB67FAC5C20DAC4C5116D38 /* CoreGraphics.framework */; };
+		B05D990E25586C92529BF2E8 /* recomp_0030.c in Sources */ = {isa = PBXBuildFile; fileRef = 603DB022E531B2CBC461D880 /* recomp_0030.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		BBDF8E4CFD32AB463F26D51F /* recomp_0033.c in Sources */ = {isa = PBXBuildFile; fileRef = C34BF86DE2A8CD517EBCA95C /* recomp_0033.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		BBE2190F3349BC7D4B193033 /* recomp_0008.c in Sources */ = {isa = PBXBuildFile; fileRef = 7D5FEF09CD6C0D0FF3FC83B4 /* recomp_0008.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		BF2DF16F5369B8D766B92975 /* recomp_0034.c in Sources */ = {isa = PBXBuildFile; fileRef = 88DABCA97644C8ACDBB71D46 /* recomp_0034.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		BF8AEF1E41AB619E8EF3285A /* dsound.c in Sources */ = {isa = PBXBuildFile; fileRef = 79015D06DD35BD9684A75ECA /* dsound.c */; };
+		BFCFB53696797A66AE31E9D1 /* recomp_0025.c in Sources */ = {isa = PBXBuildFile; fileRef = 1AB30D91D1E3E407156EB234 /* recomp_0025.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		C86C7A3D721BC6D528AF74D8 /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 0E23A584FF75E11C62C9EC36 /* libz.tbd */; };
+		D18C186E64A7951305DED3CD /* recomp_0037.c in Sources */ = {isa = PBXBuildFile; fileRef = 7B24787E933D18D077DC8496 /* recomp_0037.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		D4EDC024E991A8E233E113E3 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 966089695C6C78AF672643C2 /* Foundation.framework */; };
+		D63CC74E4BF66C77ED27B8F0 /* d3d8_res.c in Sources */ = {isa = PBXBuildFile; fileRef = 35BFD42EEC5679A90558BEAA /* d3d8_res.c */; };
+		D6750ACCA3F999FA7E5A7A78 /* kernel32.c in Sources */ = {isa = PBXBuildFile; fileRef = BD76A0033108A01CAA13B5DF /* kernel32.c */; };
+		E2B0B43A73192223C999946C /* recomp_0022.c in Sources */ = {isa = PBXBuildFile; fileRef = 57E7AC78318AD6112A8F6A73 /* recomp_0022.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		E3D9F0A3393236AF3BB68B97 /* recomp_0005.c in Sources */ = {isa = PBXBuildFile; fileRef = 27DF69AC8D76037032FCEAF5 /* recomp_0005.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		E42234A6AE78B0C3864D43C2 /* dinput.c in Sources */ = {isa = PBXBuildFile; fileRef = 4E5A96FB5BEA5D255FA48275 /* dinput.c */; };
+		E55A156AB63E6F7645F66837 /* recomp_0001.c in Sources */ = {isa = PBXBuildFile; fileRef = 97D1F68F9E55BCCCB9D9FB84 /* recomp_0001.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		F3EFDF137A6D980E2F4C5E54 /* sh4.c in Sources */ = {isa = PBXBuildFile; fileRef = F8B0C3E390AFE07888B6BB90 /* sh4.c */; };
+		F4121483BB8E2969214962A5 /* recomp_0016.c in Sources */ = {isa = PBXBuildFile; fileRef = 94A1A9EB87E51360FB0D7CBC /* recomp_0016.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		F90EB8C017D934C61C15BC7D /* d3d8.c in Sources */ = {isa = PBXBuildFile; fileRef = 83FBE5E94EC2A9EF81D8BB4C /* d3d8.c */; };
+		FB80ADA9DE67F2D5A6169DED /* launcher.c in Sources */ = {isa = PBXBuildFile; fileRef = 9BAFAE8E3128117E69D2449B /* launcher.c */; };
+		FBA9E2FBB0848AFD63F598C2 /* libswresample.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3BA8C2E341E8D8564B39220C /* libswresample.xcframework */; };
+		FDED5833752A2DAF9B7289CE /* recomp_0036.c in Sources */ = {isa = PBXBuildFile; fileRef = 1E10EEA0981F465F7400DBD9 /* recomp_0036.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		FE390EA7BDC8520EE9E440FC /* recomp_0014.c in Sources */ = {isa = PBXBuildFile; fileRef = 847665C28CE44834A4AF9B1C /* recomp_0014.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		02D534BC8792BFD042BD11B5 /* recomp_0006.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0006.c; sourceTree = "<group>"; };
+		058EA763AD12BDF6D0DDC5E1 /* recomp_0010.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0010.c; sourceTree = "<group>"; };
+		0E23A584FF75E11C62C9EC36 /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
+		1350B38452C2A34B3D22E0A3 /* movie.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = movie.c; sourceTree = "<group>"; };
+		16FFA84F32F8426CB22BDCB4 /* recomp_0031.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0031.c; sourceTree = "<group>"; };
+		1879755DCF5EDC991413F82A /* recomp_0011.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0011.c; sourceTree = "<group>"; };
+		19D5564444B3DD0624009E52 /* recomp_0028.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0028.c; sourceTree = "<group>"; };
+		1AB30D91D1E3E407156EB234 /* recomp_0025.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0025.c; sourceTree = "<group>"; };
+		1C190618B003DCDB81F6B4C7 /* recomp_dispatch.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_dispatch.c; sourceTree = "<group>"; };
+		1E10EEA0981F465F7400DBD9 /* recomp_0036.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0036.c; sourceTree = "<group>"; };
+		1E86E659FE55C6C5E6AAD4A8 /* recomp_0002.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0002.c; sourceTree = "<group>"; };
+		20017B2353A83519A897D710 /* recomp_0000.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0000.c; sourceTree = "<group>"; };
+		26CD7E3F5AD51CD4283192EE /* recomp_0015.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0015.c; sourceTree = "<group>"; };
+		27DF69AC8D76037032FCEAF5 /* recomp_0005.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0005.c; sourceTree = "<group>"; };
+		2A2B4226B2D051ED395FCABC /* VideoToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = VideoToolbox.framework; path = System/Library/Frameworks/VideoToolbox.framework; sourceTree = SDKROOT; };
+		2DE3D6872F9BD0E7AC1CC701 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		3300952F2AF2F5C37483A1EC /* d3d8_shader.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = d3d8_shader.c; sourceTree = "<group>"; };
+		35BFD42EEC5679A90558BEAA /* d3d8_res.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = d3d8_res.c; sourceTree = "<group>"; };
+		3BA8C2E341E8D8564B39220C /* libswresample.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libswresample.xcframework; path = frameworks/libswresample.xcframework; sourceTree = "<group>"; };
+		3BE810203889F5B5AA0CA897 /* recomp_0004.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0004.c; sourceTree = "<group>"; };
+		3C16166D177E38432AC2BEB7 /* rt_core.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = rt_core.c; sourceTree = "<group>"; };
+		3D882EC71E974DCB0A330B57 /* libbz2.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libbz2.tbd; path = usr/lib/libbz2.tbd; sourceTree = SDKROOT; };
+		45BCACF6C30F431BE6C608F1 /* SDL2.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = SDL2.xcframework; path = frameworks/SDL2.xcframework; sourceTree = "<group>"; };
+		46514F89B4A4C057454C5A55 /* recomp_0007.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0007.c; sourceTree = "<group>"; };
+		4E5A96FB5BEA5D255FA48275 /* dinput.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = dinput.c; sourceTree = "<group>"; };
+		513999A2BDE89D5CDB48FE9E /* CoreVideo.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreVideo.framework; path = System/Library/Frameworks/CoreVideo.framework; sourceTree = SDKROOT; };
+		57E7AC78318AD6112A8F6A73 /* recomp_0022.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0022.c; sourceTree = "<group>"; };
+		603DB022E531B2CBC461D880 /* recomp_0030.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0030.c; sourceTree = "<group>"; };
+		6410734AA5B07A7378584357 /* GameController.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GameController.framework; path = System/Library/Frameworks/GameController.framework; sourceTree = SDKROOT; };
+		6700AB84DFD88A1390A9108D /* recomp_0024.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0024.c; sourceTree = "<group>"; };
+		6C3EB4886C173348123918FA /* sh4-ios.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "sh4-ios.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		70E9D60514DC819C6AEB6D00 /* libiconv.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libiconv.tbd; path = usr/lib/libiconv.tbd; sourceTree = SDKROOT; };
+		7656B2FF937BA0D36F940817 /* user32.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = user32.c; sourceTree = "<group>"; };
+		7789F6B69BE2EF48112F7758 /* recomp_0029.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0029.c; sourceTree = "<group>"; };
+		789B5CD7956F1674A1BDE5B5 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		79015D06DD35BD9684A75ECA /* dsound.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = dsound.c; sourceTree = "<group>"; };
+		7B24787E933D18D077DC8496 /* recomp_0037.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0037.c; sourceTree = "<group>"; };
+		7D5FEF09CD6C0D0FF3FC83B4 /* recomp_0008.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0008.c; sourceTree = "<group>"; };
+		7F54B878251F74250F75F723 /* recomp_0021.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0021.c; sourceTree = "<group>"; };
+		7FB2F4C75004607B500DD503 /* recomp_0017.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0017.c; sourceTree = "<group>"; };
+		83FBE5E94EC2A9EF81D8BB4C /* d3d8.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = d3d8.c; sourceTree = "<group>"; };
+		847665C28CE44834A4AF9B1C /* recomp_0014.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0014.c; sourceTree = "<group>"; };
+		88DABCA97644C8ACDBB71D46 /* recomp_0034.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0034.c; sourceTree = "<group>"; };
+		94A1A9EB87E51360FB0D7CBC /* recomp_0016.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0016.c; sourceTree = "<group>"; };
+		95D33EDD09450B39E3ADC0FF /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
+		966089695C6C78AF672643C2 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		97D1F68F9E55BCCCB9D9FB84 /* recomp_0001.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0001.c; sourceTree = "<group>"; };
+		9862A1F79752D3A8942C528A /* recomp_0009.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0009.c; sourceTree = "<group>"; };
+		9BAFAE8E3128117E69D2449B /* launcher.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = launcher.c; sourceTree = "<group>"; };
+		9DB67FAC5C20DAC4C5116D38 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		A23817A9E4ADF7EE671CE4C3 /* recomp_0023.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0023.c; sourceTree = "<group>"; };
+		A48874CB4ED9E9958AC17CFD /* recomp_0035.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0035.c; sourceTree = "<group>"; };
+		A6D42FC6F7B98819B0BB8B2D /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		ACA797959A7DC37D103AB057 /* recomp_0019.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0019.c; sourceTree = "<group>"; };
+		B229FBFE8DEB9F9A63C469EE /* recomp_0012.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0012.c; sourceTree = "<group>"; };
+		B3860FFBECBD322B86B0212D /* recomp_stubs_unresolved.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_stubs_unresolved.c; sourceTree = "<group>"; };
+		B3A69040DA76EFFCBF839C6C /* CoreMotion.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMotion.framework; path = System/Library/Frameworks/CoreMotion.framework; sourceTree = SDKROOT; };
+		B4A0D10D171889D87F79DB97 /* recomp_0013.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0013.c; sourceTree = "<group>"; };
+		B51A85224902352E930B3C96 /* host.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = host.c; sourceTree = "<group>"; };
+		B6AF83010F24A965209D4E2B /* libavcodec.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libavcodec.xcframework; path = frameworks/libavcodec.xcframework; sourceTree = "<group>"; };
+		B6B6E913FA938050251D0284 /* recomp_0020.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0020.c; sourceTree = "<group>"; };
+		B722758782BED7B53CD4BC05 /* CoreHaptics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreHaptics.framework; path = System/Library/Frameworks/CoreHaptics.framework; sourceTree = SDKROOT; };
+		BD76A0033108A01CAA13B5DF /* kernel32.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = kernel32.c; sourceTree = "<group>"; };
+		C0595CD053A0D3BC7D6925FC /* CoreAudio.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreAudio.framework; path = System/Library/Frameworks/CoreAudio.framework; sourceTree = SDKROOT; };
+		C34BF86DE2A8CD517EBCA95C /* recomp_0033.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0033.c; sourceTree = "<group>"; };
+		C49E463557A5D0EBB5BAB3C4 /* recomp_0038.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0038.c; sourceTree = "<group>"; };
+		C907B893BC3E000AE7268E9B /* OpenGLES.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = OpenGLES.framework; path = System/Library/Frameworks/OpenGLES.framework; sourceTree = SDKROOT; };
+		C9CE137DC5351945D44D96F3 /* recomp_0018.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0018.c; sourceTree = "<group>"; };
+		CAFA472942CCE036800E84DC /* gl.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = gl.c; sourceTree = "<group>"; };
+		D16126B690D8CFAEF16CA5A9 /* recomp_0027.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0027.c; sourceTree = "<group>"; };
+		D43DA62DAD8E18C0315C8D0F /* recomp_0039.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0039.c; sourceTree = "<group>"; };
+		D742039992C8F744E13E07C0 /* recomp_0032.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0032.c; sourceTree = "<group>"; };
+		DBC57916DD0942C150C9FC5A /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
+		E881960033AB44CE7F1970F1 /* libswscale.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libswscale.xcframework; path = frameworks/libswscale.xcframework; sourceTree = "<group>"; };
+		E978016C8ED6C7C09D9B4D02 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		F39B4440BD7C76EF55E11317 /* recomp_0003.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0003.c; sourceTree = "<group>"; };
+		F8B0C3E390AFE07888B6BB90 /* sh4.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sh4.c; sourceTree = "<group>"; };
+		FA56CE513345A8FE65193767 /* libavformat.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libavformat.xcframework; path = frameworks/libavformat.xcframework; sourceTree = "<group>"; };
+		FB0349ECABCE1D33AED8548D /* libavutil.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libavutil.xcframework; path = frameworks/libavutil.xcframework; sourceTree = "<group>"; };
+		FD79DF0AF55FD659FCD1076C /* recomp_0026.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0026.c; sourceTree = "<group>"; };
+		FF53669E587E0886BD68D6F0 /* ios_bridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ios_bridge.m; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A39AFB869A5354A967726A9F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				78AE8920E5F1DAC1720918E6 /* AudioToolbox.framework in Frameworks */,
+				0A080D8A4985BDA80098BBD6 /* AVFoundation.framework in Frameworks */,
+				16FDEB1EE7AE6CA7E904CB5F /* CoreAudio.framework in Frameworks */,
+				AF61ADAD008C1CBA8A143F36 /* CoreGraphics.framework in Frameworks */,
+				3A52452D8A880933C9B1360C /* CoreHaptics.framework in Frameworks */,
+				0E312D2A6214733E4536F330 /* CoreMedia.framework in Frameworks */,
+				6F7B59F04D57D69B73B67BC6 /* CoreMotion.framework in Frameworks */,
+				54AD1BEF34D3C55A50339B71 /* CoreVideo.framework in Frameworks */,
+				D4EDC024E991A8E233E113E3 /* Foundation.framework in Frameworks */,
+				3CCE13C426AADF2000EFE70D /* GameController.framework in Frameworks */,
+				971C504180D51BA1C11ADB6B /* Metal.framework in Frameworks */,
+				6AE917B7330851E3D8D0CC4D /* OpenGLES.framework in Frameworks */,
+				478E23AF05FB9DF8DE5ABD01 /* QuartzCore.framework in Frameworks */,
+				84009EFA2E89B6B0FC8E45F1 /* UIKit.framework in Frameworks */,
+				4C5683875E9C91B453B6D97B /* VideoToolbox.framework in Frameworks */,
+				C86C7A3D721BC6D528AF74D8 /* libz.tbd in Frameworks */,
+				9ACD3023CB82A8F30B275F2B /* libbz2.tbd in Frameworks */,
+				875D560ACD636ADF7828A416 /* libiconv.tbd in Frameworks */,
+				7BE80C38892BC3043C8AC83B /* SDL2.xcframework in Frameworks */,
+				6ECFCAEB3CA23CBABF703F6F /* libavformat.xcframework in Frameworks */,
+				82DABBF7A7A45AD4448CC827 /* libavcodec.xcframework in Frameworks */,
+				0E32A9A7D038316DDDF3EAC3 /* libswscale.xcframework in Frameworks */,
+				FBA9E2FBB0848AFD63F598C2 /* libswresample.xcframework in Frameworks */,
+				8CCC4D79C7B24F1D62A5FEBC /* libavutil.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1198D9C7895257DC0F945F0E /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				95D33EDD09450B39E3ADC0FF /* AudioToolbox.framework */,
+				A6D42FC6F7B98819B0BB8B2D /* AVFoundation.framework */,
+				C0595CD053A0D3BC7D6925FC /* CoreAudio.framework */,
+				9DB67FAC5C20DAC4C5116D38 /* CoreGraphics.framework */,
+				B722758782BED7B53CD4BC05 /* CoreHaptics.framework */,
+				DBC57916DD0942C150C9FC5A /* CoreMedia.framework */,
+				B3A69040DA76EFFCBF839C6C /* CoreMotion.framework */,
+				513999A2BDE89D5CDB48FE9E /* CoreVideo.framework */,
+				966089695C6C78AF672643C2 /* Foundation.framework */,
+				6410734AA5B07A7378584357 /* GameController.framework */,
+				B6AF83010F24A965209D4E2B /* libavcodec.xcframework */,
+				FA56CE513345A8FE65193767 /* libavformat.xcframework */,
+				FB0349ECABCE1D33AED8548D /* libavutil.xcframework */,
+				3D882EC71E974DCB0A330B57 /* libbz2.tbd */,
+				70E9D60514DC819C6AEB6D00 /* libiconv.tbd */,
+				3BA8C2E341E8D8564B39220C /* libswresample.xcframework */,
+				E881960033AB44CE7F1970F1 /* libswscale.xcframework */,
+				0E23A584FF75E11C62C9EC36 /* libz.tbd */,
+				E978016C8ED6C7C09D9B4D02 /* Metal.framework */,
+				C907B893BC3E000AE7268E9B /* OpenGLES.framework */,
+				789B5CD7956F1674A1BDE5B5 /* QuartzCore.framework */,
+				45BCACF6C30F431BE6C608F1 /* SDL2.xcframework */,
+				2DE3D6872F9BD0E7AC1CC701 /* UIKit.framework */,
+				2A2B4226B2D051ED395FCABC /* VideoToolbox.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		43DA6BA62295B2BBB0153FB4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6C3EB4886C173348123918FA /* sh4-ios.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4433E71429E1C56D11296D5D /* gen */ = {
+			isa = PBXGroup;
+			children = (
+				20017B2353A83519A897D710 /* recomp_0000.c */,
+				97D1F68F9E55BCCCB9D9FB84 /* recomp_0001.c */,
+				1E86E659FE55C6C5E6AAD4A8 /* recomp_0002.c */,
+				F39B4440BD7C76EF55E11317 /* recomp_0003.c */,
+				3BE810203889F5B5AA0CA897 /* recomp_0004.c */,
+				27DF69AC8D76037032FCEAF5 /* recomp_0005.c */,
+				02D534BC8792BFD042BD11B5 /* recomp_0006.c */,
+				46514F89B4A4C057454C5A55 /* recomp_0007.c */,
+				7D5FEF09CD6C0D0FF3FC83B4 /* recomp_0008.c */,
+				9862A1F79752D3A8942C528A /* recomp_0009.c */,
+				058EA763AD12BDF6D0DDC5E1 /* recomp_0010.c */,
+				1879755DCF5EDC991413F82A /* recomp_0011.c */,
+				B229FBFE8DEB9F9A63C469EE /* recomp_0012.c */,
+				B4A0D10D171889D87F79DB97 /* recomp_0013.c */,
+				847665C28CE44834A4AF9B1C /* recomp_0014.c */,
+				26CD7E3F5AD51CD4283192EE /* recomp_0015.c */,
+				94A1A9EB87E51360FB0D7CBC /* recomp_0016.c */,
+				7FB2F4C75004607B500DD503 /* recomp_0017.c */,
+				C9CE137DC5351945D44D96F3 /* recomp_0018.c */,
+				ACA797959A7DC37D103AB057 /* recomp_0019.c */,
+				B6B6E913FA938050251D0284 /* recomp_0020.c */,
+				7F54B878251F74250F75F723 /* recomp_0021.c */,
+				57E7AC78318AD6112A8F6A73 /* recomp_0022.c */,
+				A23817A9E4ADF7EE671CE4C3 /* recomp_0023.c */,
+				6700AB84DFD88A1390A9108D /* recomp_0024.c */,
+				1AB30D91D1E3E407156EB234 /* recomp_0025.c */,
+				FD79DF0AF55FD659FCD1076C /* recomp_0026.c */,
+				D16126B690D8CFAEF16CA5A9 /* recomp_0027.c */,
+				19D5564444B3DD0624009E52 /* recomp_0028.c */,
+				7789F6B69BE2EF48112F7758 /* recomp_0029.c */,
+				603DB022E531B2CBC461D880 /* recomp_0030.c */,
+				16FFA84F32F8426CB22BDCB4 /* recomp_0031.c */,
+				D742039992C8F744E13E07C0 /* recomp_0032.c */,
+				C34BF86DE2A8CD517EBCA95C /* recomp_0033.c */,
+				88DABCA97644C8ACDBB71D46 /* recomp_0034.c */,
+				A48874CB4ED9E9958AC17CFD /* recomp_0035.c */,
+				1E10EEA0981F465F7400DBD9 /* recomp_0036.c */,
+				7B24787E933D18D077DC8496 /* recomp_0037.c */,
+				C49E463557A5D0EBB5BAB3C4 /* recomp_0038.c */,
+				D43DA62DAD8E18C0315C8D0F /* recomp_0039.c */,
+				1C190618B003DCDB81F6B4C7 /* recomp_dispatch.c */,
+				B3860FFBECBD322B86B0212D /* recomp_stubs_unresolved.c */,
+			);
+			path = gen;
+			sourceTree = "<group>";
+		};
+		4DEBCFFB94CC0CBA7EE187FB /* runtime */ = {
+			isa = PBXGroup;
+			children = (
+				B51A85224902352E930B3C96 /* host.c */,
+				FF53669E587E0886BD68D6F0 /* ios_bridge.m */,
+				3C16166D177E38432AC2BEB7 /* rt_core.c */,
+			);
+			path = runtime;
+			sourceTree = "<group>";
+		};
+		5EA2C685F1D284639469D124 /* game */ = {
+			isa = PBXGroup;
+			children = (
+				1350B38452C2A34B3D22E0A3 /* movie.c */,
+				F8B0C3E390AFE07888B6BB90 /* sh4.c */,
+			);
+			path = game;
+			sourceTree = "<group>";
+		};
+		73504CA42E1EF961EA989633 /* sh4-nx */ = {
+			isa = PBXGroup;
+			children = (
+				EE6CDD2E6E6480942FA309AB /* src */,
+			);
+			name = "sh4-nx";
+			path = ..;
+			sourceTree = "<group>";
+		};
+		8797F31AB3C7D2D5A0B3BDAF /* recomp */ = {
+			isa = PBXGroup;
+			children = (
+				4433E71429E1C56D11296D5D /* gen */,
+			);
+			path = recomp;
+			sourceTree = "<group>";
+		};
+		8993EB5F20DD1D23671D0CCC /* d3d8 */ = {
+			isa = PBXGroup;
+			children = (
+				35BFD42EEC5679A90558BEAA /* d3d8_res.c */,
+				3300952F2AF2F5C37483A1EC /* d3d8_shader.c */,
+				83FBE5E94EC2A9EF81D8BB4C /* d3d8.c */,
+				CAFA472942CCE036800E84DC /* gl.c */,
+				9BAFAE8E3128117E69D2449B /* launcher.c */,
+			);
+			path = d3d8;
+			sourceTree = "<group>";
+		};
+		AFFDBE100111A69DACFC4D29 /* win32 */ = {
+			isa = PBXGroup;
+			children = (
+				4E5A96FB5BEA5D255FA48275 /* dinput.c */,
+				79015D06DD35BD9684A75ECA /* dsound.c */,
+				BD76A0033108A01CAA13B5DF /* kernel32.c */,
+				7656B2FF937BA0D36F940817 /* user32.c */,
+			);
+			path = win32;
+			sourceTree = "<group>";
+		};
+		D81D95971B0547422C8B3498 = {
+			isa = PBXGroup;
+			children = (
+				73504CA42E1EF961EA989633 /* sh4-nx */,
+				1198D9C7895257DC0F945F0E /* Frameworks */,
+				43DA6BA62295B2BBB0153FB4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		EE6CDD2E6E6480942FA309AB /* src */ = {
+			isa = PBXGroup;
+			children = (
+				8993EB5F20DD1D23671D0CCC /* d3d8 */,
+				5EA2C685F1D284639469D124 /* game */,
+				8797F31AB3C7D2D5A0B3BDAF /* recomp */,
+				4DEBCFFB94CC0CBA7EE187FB /* runtime */,
+				AFFDBE100111A69DACFC4D29 /* win32 */,
+			);
+			path = src;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8AB339FB949882964088ECF5 /* sh4-ios */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B99FED14B123BDB407AC9FC4 /* Build configuration list for PBXNativeTarget "sh4-ios" */;
+			buildPhases = (
+				9ABB8A05D32A76A9506583A6 /* Sources */,
+				A39AFB869A5354A967726A9F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "sh4-ios";
+			packageProductDependencies = (
+			);
+			productName = "sh4-ios";
+			productReference = 6C3EB4886C173348123918FA /* sh4-ios.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D3239FB459A4D3D04160CA78 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = FBAB8A6B4F4139E840014578 /* Build configuration list for PBXProject "sh4-ios" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D81D95971B0547422C8B3498;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 43DA6BA62295B2BBB0153FB4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8AB339FB949882964088ECF5 /* sh4-ios */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		9ABB8A05D32A76A9506583A6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F90EB8C017D934C61C15BC7D /* d3d8.c in Sources */,
+				D63CC74E4BF66C77ED27B8F0 /* d3d8_res.c in Sources */,
+				8E3EC1F081676C6129FC2E03 /* d3d8_shader.c in Sources */,
+				E42234A6AE78B0C3864D43C2 /* dinput.c in Sources */,
+				BF8AEF1E41AB619E8EF3285A /* dsound.c in Sources */,
+				AA4A3FF6FC63F6A11DF712F2 /* gl.c in Sources */,
+				38AC8CABF47F70A7A866FCD0 /* host.c in Sources */,
+				3E07EDF81236A8EC4A36DBBA /* ios_bridge.m in Sources */,
+				D6750ACCA3F999FA7E5A7A78 /* kernel32.c in Sources */,
+				FB80ADA9DE67F2D5A6169DED /* launcher.c in Sources */,
+				94F4A347A7F4E4A6181B16F5 /* movie.c in Sources */,
+				0679B8645F0C96C4AFDB3DE8 /* recomp_0000.c in Sources */,
+				E55A156AB63E6F7645F66837 /* recomp_0001.c in Sources */,
+				35ADECEC553B251CADC429D0 /* recomp_0002.c in Sources */,
+				12FF284FA69E6D9BDC8E54F1 /* recomp_0003.c in Sources */,
+				79CF2937128625ED453BA4F2 /* recomp_0004.c in Sources */,
+				E3D9F0A3393236AF3BB68B97 /* recomp_0005.c in Sources */,
+				3C6216596F09A858D8B3D2D6 /* recomp_0006.c in Sources */,
+				97B0D0B830600ECE4ADEF1B9 /* recomp_0007.c in Sources */,
+				BBE2190F3349BC7D4B193033 /* recomp_0008.c in Sources */,
+				41CDB24D74DC917F91B18689 /* recomp_0009.c in Sources */,
+				726A99C4C93C2D29512F97E9 /* recomp_0010.c in Sources */,
+				A4D62E7C0E1A3C79077533F5 /* recomp_0011.c in Sources */,
+				1969A1E6FD949B1FFAED032E /* recomp_0012.c in Sources */,
+				87CFDA3A6A6F67D8C4F28234 /* recomp_0013.c in Sources */,
+				FE390EA7BDC8520EE9E440FC /* recomp_0014.c in Sources */,
+				A640D374BB79C32CA39CB4A1 /* recomp_0015.c in Sources */,
+				F4121483BB8E2969214962A5 /* recomp_0016.c in Sources */,
+				1C5375620A1C9BF035C69BA3 /* recomp_0017.c in Sources */,
+				690FD810EFF4F481A58C8DF7 /* recomp_0018.c in Sources */,
+				1B140C262FAD51210C1F817D /* recomp_0019.c in Sources */,
+				977374C0D22525511365B873 /* recomp_0020.c in Sources */,
+				4F4633D5F55498FD30B2587B /* recomp_0021.c in Sources */,
+				E2B0B43A73192223C999946C /* recomp_0022.c in Sources */,
+				77FF3BDAF3E706BC9CB390E7 /* recomp_0023.c in Sources */,
+				2C2528E94D3368CC5B5C7D09 /* recomp_0024.c in Sources */,
+				BFCFB53696797A66AE31E9D1 /* recomp_0025.c in Sources */,
+				15B0CB58F88EB30F8FD080CC /* recomp_0026.c in Sources */,
+				A10A80C3BBC8DBB225AD3B7F /* recomp_0027.c in Sources */,
+				3E54B0EF39C9B9A275B7FE43 /* recomp_0028.c in Sources */,
+				0EFD8B5BCDA6F9FE32E78460 /* recomp_0029.c in Sources */,
+				B05D990E25586C92529BF2E8 /* recomp_0030.c in Sources */,
+				3C91F26FFE8D22E7B50291E0 /* recomp_0031.c in Sources */,
+				AC7452BD3E5BB239A0BB1FC9 /* recomp_0032.c in Sources */,
+				BBDF8E4CFD32AB463F26D51F /* recomp_0033.c in Sources */,
+				BF2DF16F5369B8D766B92975 /* recomp_0034.c in Sources */,
+				47824BF9659C04B3EECE267D /* recomp_0035.c in Sources */,
+				FDED5833752A2DAF9B7289CE /* recomp_0036.c in Sources */,
+				D18C186E64A7951305DED3CD /* recomp_0037.c in Sources */,
+				1E08A285F6239FC38104C3B4 /* recomp_0038.c in Sources */,
+				226F6EB29B529F7358E6A716 /* recomp_0039.c in Sources */,
+				1C5B1219C4E2E9270F53E550 /* recomp_dispatch.c in Sources */,
+				9A3F27500F6E8A0D4FB33EB8 /* recomp_stubs_unresolved.c in Sources */,
+				7AB6328440555595713C5CEA /* rt_core.c in Sources */,
+				F3EFDF137A6D980E2F4C5E54 /* sh4.c in Sources */,
+				0CBD004DFBCCEA74F31236B1 /* user32.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		037C8F82B2DA3EA95DA5D9AD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4CDC5C3C009A10B1B3EC1620 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B80D17200EDE1C0BDA53C500 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SH4.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEAD_CODE_STRIPPING = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/frameworks",
+					"\"frameworks\"",
+				);
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"SH4_GLES3=1",
+					"GL_SILENCE_DEPRECATION=1",
+					"SRC_DIR=\\\"$(PROJECT_DIR)/..\\\"",
+					"SPLASH_SHA1=\\\"6ee751360318bd77dce96c41598d2c5744cda4ba\\\"",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/../src/recomp/gen",
+					"$(PROJECT_DIR)/frameworks/include",
+				);
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/frameworks/lib",
+				);
+				OTHER_CFLAGS = (
+					"-fwrapv",
+					"-fno-strict-aliasing",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sh4ios.SilentHill4;
+				PRODUCT_NAME = SilentHill4;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FA709C7EF5BF02D522DA3AD9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SH4.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEAD_CODE_STRIPPING = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/frameworks",
+					"\"frameworks\"",
+				);
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"SH4_GLES3=1",
+					"GL_SILENCE_DEPRECATION=1",
+					"SRC_DIR=\\\"$(PROJECT_DIR)/..\\\"",
+					"SPLASH_SHA1=\\\"6ee751360318bd77dce96c41598d2c5744cda4ba\\\"",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/../src/recomp/gen",
+					"$(PROJECT_DIR)/frameworks/include",
+				);
+				INFOPLIST_FILE = Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/frameworks/lib",
+				);
+				OTHER_CFLAGS = (
+					"-fwrapv",
+					"-fno-strict-aliasing",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sh4ios.SilentHill4;
+				PRODUCT_NAME = SilentHill4;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B99FED14B123BDB407AC9FC4 /* Build configuration list for PBXNativeTarget "sh4-ios" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B80D17200EDE1C0BDA53C500 /* Debug */,
+				FA709C7EF5BF02D522DA3AD9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FBAB8A6B4F4139E840014578 /* Build configuration list for PBXProject "sh4-ios" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				037C8F82B2DA3EA95DA5D9AD /* Debug */,
+				4CDC5C3C009A10B1B3EC1620 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D3239FB459A4D3D04160CA78 /* Project object */;
+}

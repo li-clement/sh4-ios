@@ -6,6 +6,20 @@
 #include "../runtime/rt.h"
 #include <SDL2/SDL.h>
 #include <math.h>
+#ifdef SH4_NO_MOVIES
+/* Optional stub for fast iOS bring-up before bundling FFmpeg XCFrameworks. */
+static uint32_t m_guest;
+void sub_00413AC0(void) { g_eax = m_guest = galloc(0x30); memset(GPTR(m_guest), 0, 0x30); g_esp += 4; }
+void sub_00413880(void) { g_eax = 0; g_esp += 12; }
+void sub_004131C0(void) { g_esp += 4; }
+void sub_00413130(void) { g_esp += 4; }
+void sub_00413090(void) { g_eax = 0; g_esp += 8; }
+void sub_004130A0(void) { g_eax = 0; g_esp += 8; }
+void sub_00413110(void) { g_eax = 1; g_esp += 8; }
+void sub_00413150(void) { rt_fpush(0.0); g_esp += 4; }
+void sub_00413170(void) { g_eax = 0xFFFFFFFFu; g_esp += 4; }
+void sub_00413B10(void) { if (ARG(0) == m_guest && m_guest) { gfree(m_guest); m_guest = 0; } g_eax = 0; g_esp += 8; }
+#else
 #include <libavformat/avformat.h>
 #include <libavcodec/avcodec.h>
 #include <libswscale/swscale.h>
@@ -183,6 +197,8 @@ void sub_00413B10(void) {
     g_eax = 0;
     g_esp += 8;
 }
+
+#endif
 
 recomp_func_t movie_lookup(uint32_t va) {
     switch (va) {

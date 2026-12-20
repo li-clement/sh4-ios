@@ -10,10 +10,17 @@
 #define CW 1280
 #define CH 720
 
+#ifdef __APPLE__
+#define ASSET(name, path) \
+    __asm__(".section __TEXT,__const\n.balign 16\n.globl _" #name "_bmp\n_" #name "_bmp:\n.incbin \"" SRC_DIR "/" path "\"\n" \
+            ".globl _" #name "_bmp_end\n_" #name "_bmp_end:\n.text"); \
+    extern const uint8_t name##_bmp[], name##_bmp_end[];
+#else
 #define ASSET(name, path) \
     __asm__(".section .rodata\n.balign 16\n.global " #name "_bmp\n" #name "_bmp:\n.incbin \"" SRC_DIR "/" path "\"\n" \
             ".global " #name "_bmp_end\n" #name "_bmp_end:\n.previous"); \
     extern const uint8_t name##_bmp[], name##_bmp_end[];
+#endif
 ASSET(splash, "assets/splash.bmp")
 ASSET(logo, "assets/logo.bmp")  /* the README's */
 ASSET(font, "assets/font.bmp")  /* ASCII 32-126, 16x6 cells of 40x80, baseline at 60, 36 px advance */
@@ -94,6 +101,7 @@ static int tex_w, tex_h;
 
 /* Uploads w x h RGBA rows (row 0 at the top) and shows them letterboxed. */
 static void present(const uint32_t *px, int w, int h) {
+    rt_wait_foreground();
     if (w != tex_w || h != tex_h) {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
         tex_w = w;
@@ -102,6 +110,7 @@ static void present(const uint32_t *px, int w, int h) {
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, px);
     int ww, wh;
     SDL_GL_GetDrawableSize(rt_window, &ww, &wh);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, g_default_fbo);
     glClear(GL_COLOR_BUFFER_BIT);
     /* the texture's row 0 is the image's top, the window's row 0 its bottom */
     float s = fminf((float)ww / w, (float)wh / h);
@@ -200,6 +209,8 @@ typedef struct {
 static Opt opts[] = {
     {"Resolution", "resolution", {"1280x720", "1920x1080", "960x720", "640x480"}, {"720p", "1080p", "4:3 (960x720)", "4:3 (640x480)"}},
     {"Game threads", "cores", {"3", "1"}, {"Three cores", "One core"}},
+    {"Inf Health", "cheat_hp", {"0", "1"}, {"Off", "On"}},
+    {"Inf Ammo", "cheat_ammo", {"0", "1"}, {"Off", "On"}},
 };
 #define N_OPTS (int)(sizeof opts / sizeof *opts)
 
@@ -267,10 +278,12 @@ static void ini_save(void) {
 enum { IN_NONE, IN_UP, IN_DOWN, IN_LEFT, IN_RIGHT, IN_OK, IN_BACK };
 
 static int poll_input(void) {
+    rt_wait_foreground();
     SDL_Event e;
     while (SDL_PollEvent(&e)) {
         switch (e.type) {
         case SDL_QUIT: exit(0);
+        case SDL_FINGERDOWN: return IN_OK;
         case SDL_CONTROLLERDEVICEADDED: SDL_GameControllerOpen(e.cdevice.which); break;
         case SDL_KEYDOWN:
             switch (e.key.keysym.sym) {
@@ -309,6 +322,32 @@ static int poll_input(void) {
         }
         }
     }
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+    {
+        static uint16_t prev_btns = 0;
+        static uint8_t prev_dpad = 0;
+        static int prev_x = 0, prev_y = 0;
+        int16_t vaxes[4] = {0, 0, 0, 0};
+        uint16_t vbtns = 0;
+        uint8_t vdpad = 0;
+        ios_vpad_state(vaxes, &vbtns, &vdpad);
+        uint16_t rising = (uint16_t)(vbtns & ~prev_btns);
+        uint8_t drising = (uint8_t)(vdpad & ~prev_dpad);
+        prev_btns = vbtns;
+        prev_dpad = vdpad;
+        int dx = vaxes[0] > 16000 ? 1 : vaxes[0] < -16000 ? -1 : 0;
+        int dy = vaxes[1] > 16000 ? 1 : vaxes[1] < -16000 ? -1 : 0;
+        int rx = (dx && dx != prev_x) ? dx : 0;
+        int ry = (dy && dy != prev_y) ? dy : 0;
+        prev_x = dx; prev_y = dy;
+        if (rising & ((1u << 1) | (1u << 9))) return IN_OK;   /* A or Start */
+        if (rising & (1u << 2)) return IN_BACK;               /* B */
+        if (ry < 0 || (drising & 1)) return IN_UP;
+        if (ry > 0 || (drising & 2)) return IN_DOWN;
+        if (rx < 0 || (drising & 4)) return IN_LEFT;
+        if (rx > 0 || (drising & 8)) return IN_RIGHT;
+    }
+#endif
     return IN_NONE;
 }
 
@@ -482,8 +521,8 @@ void launcher_run(void) {
             fade(1);
         }
     }
-    /* leave GL as the game expects a new context: framebuffer 0, nothing bound */
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    /* leave GL as the game expects a new context: default framebuffer, nothing bound */
+    glBindFramebuffer(GL_FRAMEBUFFER, g_default_fbo);
     glBindTexture(GL_TEXTURE_2D, 0);
     glDeleteFramebuffers(1, &fbo);
     glDeleteTextures(1, &tex);

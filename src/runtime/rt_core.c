@@ -4,6 +4,13 @@
 #include <pthread.h>
 #include <unistd.h>
 #include "host.h"
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#include <SDL2/SDL.h>
+const char *ios_documents_dir(void);
+#endif
+#endif
 #ifdef __SWITCH__
 #include <switch.h>
 #include <netinet/in.h>  /* __nxlink_host */
@@ -47,8 +54,8 @@ void rt_log(const char *fmt, ...) {
     vfprintf(stderr, fmt, ap);
     va_end(ap);
     fputc('\n', stderr);
-#ifdef __SWITCH__
-    static FILE *log;  /* no console on the Switch: sh4.log in the game folder */
+#if defined(__SWITCH__) || (defined(__APPLE__) && TARGET_OS_IPHONE)
+    static FILE *log;  /* write sh4.log inside the game/Documents folder on Switch and iOS */
     if (!log) log = fopen("sh4.log", "w");
     if (log) {
         va_start(ap, fmt);
@@ -462,7 +469,12 @@ void recomp_cpuid(void) {
 /* ---- loading sh4.exe at its own addresses ---- */
 static uint32_t rd32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 
+#ifdef __APPLE__
+extern const Bridge __start_game_bridges[] __asm("section$start$__DATA$game_bridges");
+extern const Bridge __stop_game_bridges[] __asm("section$end$__DATA$game_bridges");
+#else
 extern const Bridge __start_game_bridges[], __stop_game_bridges[];
+#endif
 
 static recomp_func_t find_bridge(const char *name) {
     for (const Bridge *b = __start_game_bridges; b < __stop_game_bridges; b++)
@@ -521,6 +533,7 @@ void launcher_run(void);  /* src/d3d8/launcher.c */
 /* sh4.ini in the game folder: resolution=WxH (default 1280x720), cores=1 to keep the guest threads on one
  * core, trace=1 to log every bridged call, log=1 to write sh4.log on the Switch. */
 uint32_t rt_res_w = 1280, rt_res_h = 720;
+int rt_cheat_hp = 0, rt_cheat_ammo = 0;
 static void read_ini(void) {
     FILE *ini = fopen("sh4.ini", "r");
     char line[128];
@@ -530,11 +543,15 @@ static void read_ini(void) {
             rt_res_w = a, rt_res_h = b;
         if (sscanf(line, " cores = %u", &a) == 1) cores = a;
         if (sscanf(line, " trace = %u", &a) == 1) rt_trace = a;
+        if (sscanf(line, " cheat_hp = %u", &a) == 1) rt_cheat_hp = a != 0;
+        if (sscanf(line, " cheat_ammo = %u", &a) == 1) rt_cheat_ammo = a != 0;
 #ifdef __SWITCH__
         if (sscanf(line, " log = %u", &a) == 1) log_on = a;
 #endif
     }
     if (ini) fclose(ini);
+    if (rt_cheat_hp || rt_cheat_ammo)
+        rt_log("cheats: inf_hp=%d inf_ammo=%d", rt_cheat_hp, rt_cheat_ammo);
     host_use_single_core(cores >= 3 ? -1 : 0);
 }
 
@@ -566,6 +583,9 @@ int main(int argc, char **argv) {
         if (nxlinkStdio() >= 0) log_on = 1;
         else socketExit();
     }
+#elif defined(__APPLE__) && TARGET_OS_IPHONE
+    const char *dir = ios_documents_dir();
+    (void)argc; (void)argv;
 #else
     const char *dir = argc > 1 ? argv[1] : getenv("SH4_DIR");
 #endif
@@ -579,6 +599,13 @@ int main(int argc, char **argv) {
     host_crash_handlers(on_crash);
     arena_init();
     recomp_dispatch_init();
+#ifdef __APPLE__
+    /* Cocoa / UIKit require SDL video initialization and event pumping on the main thread. */
+    host_thread_adopt();
+    game_thread(NULL);
+#else
     host_thread_start(game_thread, NULL, 16u << 20);
     for (;;) sleep(1000);
+#endif
+    return 0;
 }

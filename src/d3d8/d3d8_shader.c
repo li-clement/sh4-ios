@@ -215,13 +215,25 @@ static void parse_decl(VShader *v, uint32_t decl) {
     }
 }
 
-static char *translate_vs(uint32_t func) {
+static char *translate_vs(uint32_t func, const VsInput *in) {
     Str b = {0};
     sp(&b, "uniform vec4 c[96];\nint a0 = 0;\n");
-    for (int i = 0; i < 16; i++) sp(&b, "layout(location = %d) in vec4 v%d;\n", i, i);
+    for (int i = 0; i < 16; i++) {
+#ifdef SH4_GLES3
+        if (in[i].stream >= 0 && in[i].type == 4) sp(&b, "layout(location = %d) in vec4 v%d_raw;\n", i, i);
+        else sp(&b, "layout(location = %d) in vec4 v%d;\n", i, i);
+#else
+        (void)in;
+        sp(&b, "layout(location = %d) in vec4 v%d;\n", i, i);
+#endif
+    }
     sp(&b, "%s", glsl_helpers);
     sp(&b, "void vs_main(out vec4 oPos, out vec4 oD0, out vec4 oD1, out vec4 oT0, out vec4 oT1, out vec4 oT2,"
            " out vec4 oT3, out vec4 oT4, out vec4 oT5, out vec4 oT6, out vec4 oT7, out float oFog, out float oPts) {\n");
+#ifdef SH4_GLES3
+    for (int i = 0; i < 16; i++)
+        if (in[i].stream >= 0 && in[i].type == 4) sp(&b, "  vec4 v%d = v%d_raw.bgra;\n", i, i);
+#endif
     sp(&b, "  vec4 r0 = vec4(0.0), r1 = r0, r2 = r0, r3 = r0, r4 = r0, r5 = r0, r6 = r0, r7 = r0, r8 = r0, r9 = r0, r10 = r0, r11 = r0;\n");
     sp(&b, "  oPos = vec4(0.0); oD0 = vec4(1.0); oD1 = vec4(0.0); oFog = 1.0; oPts = 1.0;\n");
     sp(&b, "  oT0 = oT1 = oT2 = oT3 = oT4 = oT5 = oT6 = oT7 = vec4(0.0, 0.0, 0.0, 1.0);\n");
@@ -247,7 +259,7 @@ uint32_t shader_create_vs(uint32_t decl, uint32_t func) {
             v->used = 1;
             parse_decl(v, decl);
             v->has_func = func != 0;
-            if (func) v->glsl = translate_vs(func);
+            if (func) v->glsl = translate_vs(func, v->in);
             v->hash = func ? glsl_hash(v->glsl) : 0;
             progcache_shader_created();
             return VS_BASE + i;
@@ -356,7 +368,11 @@ static void ffp_vs(Str *b, const Key *k) {
     sp(b, "void vs_main(out vec4 oPos, out vec4 oD0, out vec4 oD1, out vec4 oT0, out vec4 oT1, out vec4 oT2,"
           " out vec4 oT3, out vec4 oT4, out vec4 oT5, out vec4 oT6, out vec4 oT7, out float oFog, out float oPts) {\n");
     sp(b, "  vec4 oT[8]; oPts = 1.0;\n");
+#ifdef SH4_GLES3
+    sp(b, "  vec4 dif = %s, spe = %s;\n", k->diffuse ? "aDiffuse.bgra" : "vec4(1.0)", k->specular ? "aSpecular.bgra" : "vec4(0.0)");
+#else
     sp(b, "  vec4 dif = %s, spe = %s;\n", k->diffuse ? "aDiffuse" : "vec4(1.0)", k->specular ? "aSpecular" : "vec4(0.0)");
+#endif
     if (k->rhw) {
         /* Screen-space vertices: undo the viewport so GL's viewport puts them back. */
         sp(b, "  float w = aPos.w == 0.0 ? 1.0 : 1.0 / aPos.w;\n"
@@ -515,7 +531,11 @@ static GLuint compile(GLenum type, const char *src) {
 
 static Prog *build(const Key *k) {
     Str v = {0}, f = {0};
-    sp(&v, "#version 430 core\n");
+#ifdef SH4_GLES3
+    sp(&v, "#version 300 es\nprecision highp float;\nprecision highp int;\n");
+#else
+    sp(&v, "#version 410 core\n");
+#endif
     if (k->ffp_vs) ffp_vs(&v, k);
     else sp(&v, "%s", vs_of(k->vs)->glsl);
     sp(&v, "uniform vec2 uHalfPix;\nout vec4 vD0, vD1, vT0, vT1, vT2, vT3, vT4, vT5, vT6, vT7;\nout float vFog, vFogZ;\n"
@@ -523,9 +543,15 @@ static Prog *build(const Key *k) {
            "  vs_main(p, vD0, vD1, vT0, vT1, vT2, vT3, vT4, vT5, vT6, vT7, fog, pts);\n"
            "  vD0 = clamp(vD0, 0.0, 1.0); vD1 = clamp(vD1, 0.0, 1.0);\n"
            "  vFog = clamp(fog, 0.0, 1.0); vFogZ = p.w;\n"
-           "  p.xy += uHalfPix * p.w;\n  gl_Position = p;\n  gl_PointSize = max(pts, 1.0);\n}\n");
+           "  p.xy += uHalfPix * p.w;\n%s%s  gl_Position = p;\n  gl_PointSize = max(pts, 1.0);\n}\n",
+           (!g_has_depth_clamp && k->rhw) ? "  p.z = clamp(p.z, 0.0, p.w);\n" : "",
+           g_has_clip_control ? "" : "  p.y = -p.y;\n  p.z = p.z * 2.0 - p.w;\n");
 
-    sp(&f, "#version 430 core\nin vec4 vD0, vD1, vT0, vT1, vT2, vT3, vT4, vT5, vT6, vT7;\nin float vFog, vFogZ;\n"
+#ifdef SH4_GLES3
+    sp(&f, "#version 300 es\nprecision highp float;\nprecision highp int;\nin vec4 vD0, vD1, vT0, vT1, vT2, vT3, vT4, vT5, vT6, vT7;\nin float vFog, vFogZ;\n"
+#else
+    sp(&f, "#version 410 core\nin vec4 vD0, vD1, vT0, vT1, vT2, vT3, vT4, vT5, vT6, vT7;\nin float vFog, vFogZ;\n"
+#endif
            "uniform vec4 pc[8]; uniform vec4 uTFactor, uFogColor, uFogParams; uniform float uAlphaRef;\n"
            "out vec4 fragColor;\n");
     for (int s = 0; s < 8; s++) {
@@ -846,7 +872,13 @@ void shader_bind_for_draw(int rhw, uint32_t vs, const int *present) {
     if (!samplers[0]) glGenSamplers(8, samplers);
     for (int s = 0; s < 8; s++) {
         uint32_t *t = dev->tss[s];
+#if defined(SH4_GLES3)
+        static const GLint wrap[6] = {GL_REPEAT, GL_REPEAT, GL_MIRRORED_REPEAT, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE};
+#elif defined(GL_MIRROR_CLAMP_TO_EDGE) && !defined(__APPLE__)
         static const GLint wrap[6] = {GL_REPEAT, GL_REPEAT, GL_MIRRORED_REPEAT, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_BORDER, GL_MIRROR_CLAMP_TO_EDGE};
+#else
+        static const GLint wrap[6] = {GL_REPEAT, GL_REPEAT, GL_MIRRORED_REPEAT, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE};
+#endif
         glSamplerParameteri(samplers[s], GL_TEXTURE_WRAP_S, wrap[t[13] < 6 ? t[13] : 1]);
         glSamplerParameteri(samplers[s], GL_TEXTURE_WRAP_T, wrap[t[14] < 6 ? t[14] : 1]);
         glSamplerParameteri(samplers[s], GL_TEXTURE_WRAP_R, wrap[t[25] < 6 ? t[25] : 1]);
@@ -856,9 +888,11 @@ void shader_bind_for_draw(int rhw, uint32_t vs, const int *present) {
                    : mip == 1 ? (lin_min ? GL_LINEAR_MIPMAP_NEAREST : GL_NEAREST_MIPMAP_NEAREST)
                               : (lin_min ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_LINEAR);
         glSamplerParameteri(samplers[s], GL_TEXTURE_MIN_FILTER, minf);
+#ifndef SH4_GLES3
         float bc[4];
         color4(bc, t[15]);
         glSamplerParameterfv(samplers[s], GL_TEXTURE_BORDER_COLOR, bc);
+#endif
         glBindSampler(s, samplers[s]);
     }
 }

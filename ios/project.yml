@@ -1,0 +1,121 @@
+name: sh4-ios
+options:
+  bundleIdPrefix: com.sh4ios
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: NO
+    CLANG_ENABLE_OBJC_ARC: YES
+
+targets:
+  sh4-ios:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    info:
+      path: Info.plist
+      properties:
+        LSRequiresIPhoneOS: true
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default Configuration
+                UISceneDelegateClassName: SH4SceneDelegate
+    entitlements:
+      path: SH4.entitlements
+    sources:
+      - path: ../src/runtime
+        includes:
+          - "*.c"
+          - "*.m"
+      - path: ../src/win32
+        includes:
+          - "*.c"
+      - path: ../src/d3d8
+        includes:
+          - "*.c"
+      - path: ../src/game
+        includes:
+          - "*.c"
+      - path: ../src/recomp/gen
+        includes:
+          - "*.c"
+        compilerFlags:
+          - "-w"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sh4ios.SilentHill4
+        PRODUCT_NAME: SilentHill4
+        INFOPLIST_FILE: Info.plist
+        CODE_SIGN_ENTITLEMENTS: SH4.entitlements
+        HEADER_SEARCH_PATHS:
+          - "$(PROJECT_DIR)/../src/recomp/gen"
+          - "$(PROJECT_DIR)/frameworks/include"
+        FRAMEWORK_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(PROJECT_DIR)/frameworks"
+        LIBRARY_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(PROJECT_DIR)/frameworks/lib"
+        GCC_PREPROCESSOR_DEFINITIONS:
+          - "$(inherited)"
+          - "SH4_GLES3=1"
+          - "GL_SILENCE_DEPRECATION=1"
+          - 'SRC_DIR=\"$(PROJECT_DIR)/..\"'
+          - 'SPLASH_SHA1=\"6ee751360318bd77dce96c41598d2c5744cda4ba\"'
+        OTHER_CFLAGS:
+          - "-fwrapv"
+          - "-fno-strict-aliasing"
+        DEAD_CODE_STRIPPING: NO
+    dependencies:
+      - sdk: AudioToolbox.framework
+      - sdk: AVFoundation.framework
+      - sdk: CoreAudio.framework
+      - sdk: CoreGraphics.framework
+      - sdk: CoreHaptics.framework
+      - sdk: CoreMedia.framework
+      - sdk: CoreMotion.framework
+      - sdk: CoreVideo.framework
+      - sdk: Foundation.framework
+      - sdk: GameController.framework
+      - sdk: Metal.framework
+      - sdk: OpenGLES.framework
+      - sdk: QuartzCore.framework
+      - sdk: UIKit.framework
+      - sdk: VideoToolbox.framework
+      - sdk: libz.tbd
+      - sdk: libbz2.tbd
+      - sdk: libiconv.tbd
+      # SDL2 iOS arm64 static XCFramework (built via ios/scripts/build_sdl2_ios.sh):
+      - framework: frameworks/SDL2.xcframework
+        embed: false
+      #
+      # Optional: drop FFmpeg XCFrameworks (and remove SH4_NO_MOVIES=1 above) for FMV playback,
+      # and ANGLE (libEGL.xcframework + libGLESv2.xcframework, embed: true) for Metal backend:
+      # - framework: frameworks/libEGL.xcframework
+      #   embed: true
+      # - framework: frameworks/libGLESv2.xcframework
+      #   embed: true
+      - framework: frameworks/libavformat.xcframework
+        embed: false
+      - framework: frameworks/libavcodec.xcframework
+        embed: false
+      - framework: frameworks/libswscale.xcframework
+        embed: false
+      - framework: frameworks/libswresample.xcframework
+        embed: false
+      - framework: frameworks/libavutil.xcframework
+        embed: false
