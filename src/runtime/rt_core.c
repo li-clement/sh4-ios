@@ -601,6 +601,9 @@ int main(int argc, char **argv) {
     recomp_dispatch_init();
 #ifdef __APPLE__
     /* Cocoa / UIKit require SDL video initialization and event pumping on the main thread. */
+#if TARGET_OS_IPHONE
+    rt_log("iOS SDL_main started (bg=%d)", ios_is_background());
+#endif
     host_thread_adopt();
     game_thread(NULL);
 #else

@@ -121,6 +121,8 @@ void rt_window_open(void) {
         if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER | SDL_INIT_TIMER))
             rt_fatal("SDL_Init: %s", SDL_GetError());
 #if defined(__APPLE__) && TARGET_OS_IPHONE
+        extern void ios_wait_for_scene(void);
+        ios_wait_for_scene();
         SDL_SetEventFilter(ios_event_filter, NULL);
 #endif
         /* A scripted run (SH4_KEYS) stays off screen, unless SH4_SHOW is set to watch it: either way it

@@ -16,8 +16,17 @@ extern int rt_cheat_ammo;
 
 static _Atomic int g_ios_bg = 0;
 
+static UIWindowScene *g_sh4_scene = nil;
+
 int ios_is_background(void) {
-    return atomic_load_explicit(&g_ios_bg, memory_order_acquire);
+    int bg = atomic_load_explicit(&g_ios_bg, memory_order_acquire);
+    /* 若主线程检测到当前 Scene 实际处于前台激活态，自动纠偏状态位防止前后台事件乱序死等 */
+    if (bg && [NSThread isMainThread] && g_sh4_scene &&
+        g_sh4_scene.activationState == UISceneActivationStateForegroundActive) {
+        atomic_store_explicit(&g_ios_bg, 0, memory_order_release);
+        return 0;
+    }
+    return bg;
 }
 
 void ios_set_background(int bg) {
@@ -496,7 +505,6 @@ static CGPoint clamp_knob(CGPoint p, CGPoint center, CGFloat radius) {
 
 @end
 
-static UIWindowScene *g_sh4_scene = nil;
 static SH4TouchOverlayView *g_vpad_overlay = nil;
 
 static void ensure_overlay_on_window(UIWindow *win) {
@@ -520,10 +528,39 @@ void ios_vpad_set_hw_connected(int connected) {
     }
 }
 
+static void sync_active_scene_from_app(void) {
+    if (g_sh4_scene) return;
+    for (UIScene *s in [UIApplication sharedApplication].connectedScenes) {
+        if ([s isKindOfClass:[UIWindowScene class]]) {
+            g_sh4_scene = (UIWindowScene *)s;
+            break;
+        }
+    }
+}
+
+void ios_wait_for_scene(void) {
+    sync_active_scene_from_app();
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:2.0];
+    while (!g_sh4_scene && [[NSDate date] compare:deadline] == NSOrderedAscending) {
+        [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode
+                                 beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+        sync_active_scene_from_app();
+    }
+    if (g_sh4_scene && g_sh4_scene.activationState == UISceneActivationStateForegroundActive) {
+        ios_set_background(0);
+    }
+}
+
+static BOOL is_sdl_window(UIWindow *win) {
+    if (!win.rootViewController) return NO;
+    NSString *cls = NSStringFromClass([win.rootViewController class]);
+    return [cls containsString:@"SDL_uikitviewcontroller"];
+}
+
 static void attach_windows_to_scene(UIWindowScene *scene) {
     if (!scene) return;
     for (UIWindow *win in scene.windows) {
-        if (!win.hidden) {
+        if (!win.hidden && is_sdl_window(win)) {
             [win makeKeyAndVisible];
             ensure_overlay_on_window(win);
         }
@@ -531,16 +568,17 @@ static void attach_windows_to_scene(UIWindowScene *scene) {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
     for (UIWindow *win in [UIApplication sharedApplication].windows) {
-        if (win.windowScene != scene) {
+        if (win.windowScene != scene && is_sdl_window(win)) {
             win.windowScene = scene;
             [win makeKeyAndVisible];
+            ensure_overlay_on_window(win);
         }
-        ensure_overlay_on_window(win);
     }
 #pragma clang diagnostic pop
 }
 
 void ios_attach_window_scene(void) {
+    sync_active_scene_from_app();
     if (g_sh4_scene) attach_windows_to_scene(g_sh4_scene);
     ios_apply_idle_timer(YES);
 }
@@ -557,7 +595,7 @@ void ios_attach_window_scene(void) {
                      queue:[NSOperationQueue mainQueue]
                 usingBlock:^(NSNotification *note) {
         UIWindow *win = note.object;
-        if ([win isKindOfClass:[UIWindow class]]) {
+        if ([win isKindOfClass:[UIWindow class]] && is_sdl_window(win)) {
             if (g_sh4_scene && win.windowScene != g_sh4_scene) {
                 win.windowScene = g_sh4_scene;
                 [win makeKeyAndVisible];
