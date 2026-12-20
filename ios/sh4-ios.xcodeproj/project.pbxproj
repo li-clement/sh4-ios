@@ -71,6 +71,7 @@
 		BF2DF16F5369B8D766B92975 /* recomp_0034.c in Sources */ = {isa = PBXBuildFile; fileRef = 88DABCA97644C8ACDBB71D46 /* recomp_0034.c */; settings = {COMPILER_FLAGS = "-w"; }; };
 		BF8AEF1E41AB619E8EF3285A /* dsound.c in Sources */ = {isa = PBXBuildFile; fileRef = 79015D06DD35BD9684A75ECA /* dsound.c */; };
 		BFCFB53696797A66AE31E9D1 /* recomp_0025.c in Sources */ = {isa = PBXBuildFile; fileRef = 1AB30D91D1E3E407156EB234 /* recomp_0025.c */; settings = {COMPILER_FLAGS = "-w"; }; };
+		C5BE989C076CF12FA146BBFD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 27A5C2449CD802C4FF99ECE1 /* Assets.xcassets */; };
 		C86C7A3D721BC6D528AF74D8 /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 0E23A584FF75E11C62C9EC36 /* libz.tbd */; };
 		D18C186E64A7951305DED3CD /* recomp_0037.c in Sources */ = {isa = PBXBuildFile; fileRef = 7B24787E933D18D077DC8496 /* recomp_0037.c */; settings = {COMPILER_FLAGS = "-w"; }; };
 		D4EDC024E991A8E233E113E3 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 966089695C6C78AF672643C2 /* Foundation.framework */; };
@@ -103,6 +104,7 @@
 		1E86E659FE55C6C5E6AAD4A8 /* recomp_0002.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0002.c; sourceTree = "<group>"; };
 		20017B2353A83519A897D710 /* recomp_0000.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0000.c; sourceTree = "<group>"; };
 		26CD7E3F5AD51CD4283192EE /* recomp_0015.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0015.c; sourceTree = "<group>"; };
+		27A5C2449CD802C4FF99ECE1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		27DF69AC8D76037032FCEAF5 /* recomp_0005.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = recomp_0005.c; sourceTree = "<group>"; };
 		2A2B4226B2D051ED395FCABC /* VideoToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = VideoToolbox.framework; path = System/Library/Frameworks/VideoToolbox.framework; sourceTree = SDKROOT; };
 		2DE3D6872F9BD0E7AC1CC701 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
@@ -358,6 +360,7 @@
 		D81D95971B0547422C8B3498 = {
 			isa = PBXGroup;
 			children = (
+				27A5C2449CD802C4FF99ECE1 /* Assets.xcassets */,
 				73504CA42E1EF961EA989633 /* sh4-nx */,
 				1198D9C7895257DC0F945F0E /* Frameworks */,
 				43DA6BA62295B2BBB0153FB4 /* Products */,
@@ -384,6 +387,7 @@
 			buildConfigurationList = B99FED14B123BDB407AC9FC4 /* Build configuration list for PBXNativeTarget "sh4-ios" */;
 			buildPhases = (
 				9ABB8A05D32A76A9506583A6 /* Sources */,
+				ED10FC1BA271DDEA6AD5EA65 /* Resources */,
 				A39AFB869A5354A967726A9F /* Frameworks */,
 			);
 			buildRules = (
@@ -426,6 +430,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		ED10FC1BA271DDEA6AD5EA65 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C5BE989C076CF12FA146BBFD /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		9ABB8A05D32A76A9506583A6 /* Sources */ = {
